@@ -146,6 +146,8 @@ textarea { resize: vertical; min-height: 110px; }
 .wave .et-halo { animation: et-flash .45s ease-in-out calc(var(--x) * 3ms) 3 both; }
 
 .et-star { cursor: pointer; }
+/* Звезда пульсирует и вращается строго вокруг своего центра */
+.et-star .et-star-inner, .et-star .et-starglow, .et-star .et-flare, .et-star .et-starbody { transform-box: view-box; transform-origin: 0 0; }
 .et-starglow { transform-origin: center; animation: et-glow 3s ease-in-out infinite; }
 .et-flare { transform-origin: center; animation: et-flare 4s ease-in-out infinite; }
 .et-starbody { transform-origin: center; animation: et-starpulse 3s ease-in-out infinite; }
@@ -207,7 +209,7 @@ textarea { resize: vertical; min-height: 110px; }
 @keyframes et-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
 @keyframes et-flash { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(2.1); } }
 @keyframes et-glow { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.18); } }
-@keyframes et-flare { 0%, 100% { transform: scale(.75) rotate(0); opacity: .6; } 50% { transform: scale(1.15) rotate(12deg); opacity: 1; } }
+@keyframes et-flare { 0%, 100% { transform: scale(.75); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes et-starpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes et-starspin { from { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(1.35); } to { transform: rotate(360deg) scale(1); } }
 @keyframes et-dim-in { from { opacity: .82; } to { opacity: .12; } }
@@ -248,7 +250,7 @@ textarea { resize: vertical; min-height: 110px; }
 }
 .banner-txt { position: absolute; left: 4.667cqw; top: 9.167cqw; width: 33.333cqw; text-align: left; pointer-events: none; }
 .banner-txt h1 {
-  font-size: 7cqw; line-height: 1; margin: 0; color: #fff; overflow-wrap: anywhere;
+  font-size: var(--h1, 7cqw); overflow-wrap: normal; hyphens: none; line-height: 1; margin: 0; color: #fff;
   text-shadow: 0 .333cqw 2.5cqw rgba(255, 211, 107, .5);
 }
 .banner-txt p { font: 600 2.333cqw/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #f4f1ea; margin: 2cqw 0 0; }

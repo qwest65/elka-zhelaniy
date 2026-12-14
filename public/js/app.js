@@ -135,9 +135,17 @@
       treeSvg(toys, treeOpts),
       h('div', { class: 'banner-shade' }),
       h('div', { class: 'banner-txt' },
-        h('h1', null, title),
+        fitTitle(h('h1', null, title), title),
         h('p', null, text, gold ? h('span', { class: 'gold' }, ' ' + gold) : null),
         button || null));
+  }
+  // Заголовок целиком, без переноса слов: чем длиннее слово, тем мельче шрифт
+  function fitTitle(el, title) {
+    const words = [title].flat().filter((x) => typeof x === 'string').join(' ').split(/[\s-]+/);
+    const longest = Math.max(4, ...words.map((w) => [...w].length));
+    const size = Math.min(7, 31 / (longest * 0.56));
+    el.style.setProperty('--h1', size.toFixed(2) + 'cqw');
+    return el;
   }
   function scrollBtn(label, target) {
     return h('button', { class: 'badge', type: 'button', onclick: () => {
@@ -382,7 +390,7 @@
     render(
       banner({
         title: ['Ёлка', h('br'), tree.name],
-        text: `На ёлке ${toysWord(tree.toys.length)}.`,
+        text: tree.toys.length ? `На ёлке ${toysWord(tree.toys.length)}.` : 'Пока ни одной игрушки.',
         gold: tree.opened ? 'С Новым годом! Нажмите на игрушку 🎆' : 'Читать — только в новогоднюю ночь!',
         toys: tree.toys, treeOpts: { onToy: showWish },
       }),
