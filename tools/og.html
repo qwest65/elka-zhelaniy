@@ -8,27 +8,19 @@ h1{font-size:96px;margin:0;line-height:1;text-shadow:0 4px 30px rgba(255,211,107
 p{font:600 34px/1.35 system-ui,sans-serif;color:#f4f1ea;margin:28px 0 0}
 .gold{color:#ffd36b}
 .badge{display:inline-block;margin-top:34px;font:700 28px system-ui,sans-serif;color:#3a1d00;background:linear-gradient(#ffe08f,#ffbf3f);padding:16px 30px;border-radius:999px;box-shadow:0 8px 0 #c98a14}
-svg{position:absolute;right:40px;top:20px}
+#t{position:absolute;right:40px;top:6px}
 </style></head><body>
 <div class="txt"><h1>Ёлка<br>желаний</h1>
 <p>Друзья вешают игрушки с пожеланиями. <span class="gold">Читать — только в новогоднюю ночь!</span></p>
 <div class="badge">🎄 Повесь игрушку</div></div>
-<svg id="t" width="470" height="590" viewBox="0 0 400 500"></svg>
+<div id="t"></div>
 <script src="../public/js/toys.js"></script>
+<script src="../public/js/tree.js"></script>
 <script>
 for(let i=0;i<70;i++){const d=document.createElement('div');d.className='snow';const r=2+Math.random()*5;Object.assign(d.style,{width:r+'px',height:r+'px',left:Math.random()*1200+'px',top:Math.random()*630+'px'});document.body.prepend(d)}
-const T=Object.fromEntries(ELKA_TOYS.map(t=>[t.id,t]));
-let s=`<defs><radialGradient id="g"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-<linearGradient id="n" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3fbf6f"/><stop offset="1" stop-color="#1d7a46"/></linearGradient></defs>
-<rect x="182" y="440" width="36" height="44" rx="5" fill="#7a4a2a"/>
-<path d="M200 70 L120 185 Q160 175 200 182 Q240 175 280 185 Z" fill="url(#n)"/>
-<path d="M200 120 L80 300 Q140 285 200 292 Q260 285 320 300 Z" fill="url(#n)"/>
-<path d="M200 205 L30 450 Q115 432 200 440 Q285 432 370 450 Z" fill="url(#n)"/>
-<circle cx="200" cy="58" r="40" fill="url(#g)"/>
-<path d="M200 34 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 Z" fill="#ffd36b" stroke="#f5a524" stroke-width="2"/>`;
-const c=['#ff5d6c','#ffd36b','#5ad1ff','#9cff8a'];let k=0;
-for(const [x1,y1,x2,y2,n] of [[150,165,255,160,6],[110,270,300,262,9],[65,415,345,405,12]])for(let i=0;i<=n;i++){const t=i/n;s+=`<circle cx="${x1+(x2-x1)*t}" cy="${y1+(y2-y1)*t+Math.sin(t*Math.PI)*14}" r="4" fill="${c[k++%4]}"/>`}
-const pos=[['olivier',200,240],['mandarin',140,330],['cat',260,345],['ball',200,150],['sock',110,400],['pelmen',290,410],['snowman',200,390],['herring',160,220],['remote',245,225]];
-for(const [id,x,y] of pos)s+=`<g transform="translate(${x} ${y}) scale(1.55)"><line x1="0" y1="-20" x2="0" y2="-12" stroke="#e8e1c9"/>${T[id].svg}</g>`;
-document.getElementById('t').innerHTML=s;
-</script></body></html>
+const types=['olivier','mandarin','cat','ball','pelmen','sock','snowman','herring','remote','mandarin','ball','cat'];
+const svg=ElkaTree.build(types.map((type,i)=>({id:'t'+i,type,slot:[0,3,5,8,11,14,17,20,24,27,30,33][i]})));
+svg.setAttribute('width','500');svg.style.overflow='visible';svg.setAttribute('height','625');
+document.getElementById('t').appendChild(svg);
+</script>
+</body></html>

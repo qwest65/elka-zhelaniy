@@ -120,89 +120,13 @@
     try { localStorage.setItem(STORE, JSON.stringify(myTrees().filter((x) => x.id !== id))); } catch {}
   }
 
-  // ---------- Ёлка (картинка) ----------
-  // Места для игрушек: ряды внутри треугольника, перемешанные,
-  // чтобы ёлка наряжалась равномерно, а не сверху вниз.
-  const SLOTS = (() => {
-    const pts = [];
-    for (let r = 0; r < 10; r++) {
-      const y = 134 + r * 31;
-      const hw = (y - 50) / 400 * 170 - 26;
-      const n = Math.max(1, Math.floor((hw * 2) / 30) + 1);
-      for (let i = 0; i < n; i++) {
-        const x = n === 1 ? 200 : 200 - hw + (2 * hw * i) / (n - 1);
-        pts.push({ x: x + (r % 2 ? 5 : -5), y: y + (i % 2 ? 5 : 0) });
-      }
-    }
-    let seed = 20261231;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = pts.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [pts[i], pts[j]] = [pts[j], pts[i]];
-    }
-    return pts;
-  })();
-
-  function treeSvg(toys, { onToy, highlight } = {}) {
-    const root = svg('svg', { viewBox: '0 0 400 500', class: 'tree', role: 'img', 'aria-label': `Ёлка, на ней ${toysWord(toys.length)}` });
-    const scene = svg('g');
-    scene.innerHTML = `
-      <defs>
-        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#fff6c2" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="needles" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#3fbf6f"/><stop offset="1" stop-color="#1d7a46"/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="200" cy="482" rx="150" ry="14" fill="#ffffff" opacity=".18"/>
-      <rect x="182" y="440" width="36" height="44" rx="5" fill="#7a4a2a"/>
-      <path d="M200 70 L120 185 Q160 175 200 182 Q240 175 280 185 Z" fill="url(#needles)"/>
-      <path d="M200 120 L80 300 Q140 285 200 292 Q260 285 320 300 Z" fill="url(#needles)"/>
-      <path d="M200 205 L30 450 Q115 432 200 440 Q285 432 370 450 Z" fill="url(#needles)"/>
-      <path d="M150 165 Q200 190 255 160 M110 270 Q200 300 300 262 M65 415 Q200 452 345 405"
-            stroke="#ffd36b" stroke-width="2" fill="none" opacity=".55" stroke-dasharray="1 7" stroke-linecap="round"/>
-      <circle cx="200" cy="58" r="34" fill="url(#glow)" class="star-glow"/>
-      <path d="M200 34 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 Z" fill="#ffd36b" stroke="#f5a524" stroke-width="2"/>`;
-    root.append(scene);
-
-    // Огоньки гирлянды
-    const lights = svg('g', { class: 'lights' });
-    const garland = [[150, 165, 255, 160, 6], [110, 270, 300, 262, 9], [65, 415, 345, 405, 12]];
-    const colors = ['#ff5d6c', '#ffd36b', '#5ad1ff', '#9cff8a'];
-    let k = 0;
-    for (const [x1, y1, x2, y2, n] of garland) {
-      for (let i = 0; i <= n; i++) {
-        const t = i / n;
-        const x = x1 + (x2 - x1) * t;
-        const y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * 14;
-        lights.append(svg('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.6, fill: colors[k % 4], class: `light l${k % 3}` }));
-        k++;
-      }
-    }
-    root.append(lights);
-
-    // Игрушки
-    for (const toy of toys) {
-      const p = SLOTS[toy.slot % SLOTS.length];
-      const g = svg('g', { transform: `translate(${p.x} ${p.y})`, class: 'toy' + (toy.id === highlight ? ' toy-new' : '') });
-      const inner = svg('g', { class: 'toy-swing' });
-      inner.append(svg('line', { x1: 0, y1: -24, x2: 0, y2: -13, stroke: '#e8e1c9', 'stroke-width': 1 }));
-      const art = svg('g', { transform: 'scale(.95)' });
-      art.innerHTML = (TOY[toy.type] || TOY.ball).svg;
-      inner.append(art);
-      g.append(inner);
-      if (onToy) {
-        g.setAttribute('tabindex', '0');
-        g.setAttribute('role', 'button');
-        g.setAttribute('aria-label', `${(TOY[toy.type] || TOY.ball).title}${toy.author ? ' от ' + toy.author : ''}`);
-        g.classList.add('clickable');
-        g.addEventListener('click', () => onToy(toy));
-        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToy(toy); } });
-      }
-      root.append(g);
-    }
-    return root;
+  // ---------- Ёлка (картинка) — рисует tree.js ----------
+  // Красивое появление (ёлка растёт, огоньки зажигаются) — только при первом показе.
+  let introDone = false;
+  function treeSvg(toys, opts = {}) {
+    const svg = window.ElkaTree.build(toys, { ...opts, intro: !introDone, label: `Ёлка, на ней ${toysWord(toys.length)}` });
+    introDone = true;
+    return svg;
   }
 
   // ---------- Окошко (модальное) ----------
