@@ -118,13 +118,19 @@ textarea { resize: vertical; min-height: 110px; }
 .counter.low { color: #ffb4b4; font-weight: 700; }
 
 /* Ёлка (рисует js/tree.js) */
-.tree-wrap { margin: 0 auto; max-width: 440px; }
+.tree-wrap {
+  margin: 0 -16px; position: relative;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%);
+}
+@media (min-width: 600px) { .tree-wrap { margin: 0 auto; max-width: 520px; } }
+.et-dim { opacity: .12; pointer-events: none; }
+.grow .et-dim { animation: et-dim-in 2.4s ease-out both; }
+.et-lights, .et-fairy { mix-blend-mode: screen; }
+.et-cross { transform-origin: center; animation: et-cross var(--dur) ease-in-out var(--tw) infinite; }
 .tree { width: 100%; height: auto; display: block; overflow: visible; -webkit-tap-highlight-color: transparent; }
 .tree * { transform-box: fill-box; }
 
-.et-warm { transform-origin: center; animation: et-breathe 6s ease-in-out infinite; }
-.et-bokeh circle { animation: et-float 9s ease-in-out var(--d) infinite; }
-.et-sparkles path { animation: et-sparkle 3.2s ease-in-out var(--d) infinite; opacity: 0; }
 
 .et-halo { transform-origin: center; animation: et-twinkle var(--dur) ease-in-out var(--tw) infinite; }
 .wave .et-halo { animation: et-flash .45s ease-in-out calc(var(--x) * 3ms) 3 both; }
@@ -143,8 +149,6 @@ textarea { resize: vertical; min-height: 110px; }
 .toy-new { filter: drop-shadow(0 0 8px rgba(255, 211, 107, .9)); }
 
 /* Первое появление: ёлка растёт ярус за ярусом, потом звезда, огоньки, игрушки */
-.grow .et-tier { transform-origin: 50% 100%; animation: et-tier-in .75s cubic-bezier(.2, 1.25, .4, 1) calc(var(--i) * .13s) both; }
-.grow .et-gifts { animation: et-fade .6s ease-out .7s both; }
 .grow .et-star-inner { transform-origin: center; animation: et-star-in .9s cubic-bezier(.2, 1.5, .4, 1) .75s both; }
 .grow .et-bulb { animation: et-on .45s ease-out var(--on) both; }
 .grow .et-toys { animation: et-fade .8s ease-out 1.4s both; }
@@ -196,10 +200,8 @@ textarea { resize: vertical; min-height: 110px; }
 @keyframes et-flare { 0%, 100% { transform: scale(.75) rotate(0); opacity: .6; } 50% { transform: scale(1.15) rotate(12deg); opacity: 1; } }
 @keyframes et-starpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes et-starspin { from { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(1.35); } to { transform: rotate(360deg) scale(1); } }
-@keyframes et-breathe { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
-@keyframes et-float { 0%, 100% { transform: translateY(0); opacity: .1; } 50% { transform: translateY(-14px); opacity: .22; } }
-@keyframes et-sparkle { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 1; } 90% { opacity: .2; } }
-@keyframes et-tier-in { from { transform: scale(.2, .1); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes et-dim-in { from { opacity: .82; } to { opacity: .12; } }
+@keyframes et-cross { 0%, 100% { transform: scale(.5) rotate(0); opacity: .3; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
 @keyframes et-star-in { from { transform: translateY(-60px) scale(.2) rotate(-180deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes et-on { from { opacity: 0; } 60% { opacity: 1; } to { opacity: 1; } }
 @keyframes et-fade { from { opacity: 0; } to { opacity: 1; } }

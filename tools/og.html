@@ -1,26 +1,25 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <style>
-body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Georgia,serif;color:#fff;
-background:radial-gradient(900px 500px at 70% 0%,#2a4a9a,transparent 60%),linear-gradient(180deg,#16295c,#0b1736 70%,#070f26)}
-.snow{position:absolute;border-radius:50%;background:#fff;opacity:.8}
-.txt{position:absolute;left:70px;top:120px;width:620px}
-h1{font-size:96px;margin:0;line-height:1;text-shadow:0 4px 30px rgba(255,211,107,.5)}
-p{font:600 34px/1.35 system-ui,sans-serif;color:#f4f1ea;margin:28px 0 0}
+body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;background:#0b1736 url(scene-wide.jpg) 0 12px/1200px 675px no-repeat;font-family:Georgia,serif;color:#fff}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,31,.92) 0,rgba(5,11,31,.75) 26%,rgba(5,11,31,0) 40%)}
+.txt{position:absolute;left:56px;top:110px;width:400px}
+h1{font-size:84px;margin:0;line-height:1;text-shadow:0 4px 30px rgba(255,211,107,.5)}
+p{font:600 28px/1.35 system-ui,sans-serif;color:#f4f1ea;margin:24px 0 0}
 .gold{color:#ffd36b}
-.badge{display:inline-block;margin-top:34px;font:700 28px system-ui,sans-serif;color:#3a1d00;background:linear-gradient(#ffe08f,#ffbf3f);padding:16px 30px;border-radius:999px;box-shadow:0 8px 0 #c98a14}
-#t{position:absolute;right:40px;top:6px}
+.badge{display:inline-block;margin-top:30px;font:700 26px system-ui,sans-serif;color:#3a1d00;background:linear-gradient(#ffe08f,#ffbf3f);padding:14px 28px;border-radius:999px;box-shadow:0 8px 0 #c98a14}
+#t{position:absolute;left:337.5px;top:12px;width:515.6px;height:675px}
+#t svg{width:100%;height:100%;overflow:visible}
+.et-dim{opacity:0}.et-lights,.et-fairy{mix-blend-mode:screen}
 </style></head><body>
+<div id="t"></div>
+<div class="shade"></div>
 <div class="txt"><h1>Ёлка<br>желаний</h1>
 <p>Друзья вешают игрушки с пожеланиями. <span class="gold">Читать — только в новогоднюю ночь!</span></p>
 <div class="badge">🎄 Повесь игрушку</div></div>
-<div id="t"></div>
 <script src="../public/js/toys.js"></script>
 <script src="../public/js/tree.js"></script>
 <script>
-for(let i=0;i<70;i++){const d=document.createElement('div');d.className='snow';const r=2+Math.random()*5;Object.assign(d.style,{width:r+'px',height:r+'px',left:Math.random()*1200+'px',top:Math.random()*630+'px'});document.body.prepend(d)}
-const types=['olivier','mandarin','cat','ball','pelmen','sock','snowman','herring','remote','mandarin','ball','cat'];
-const svg=ElkaTree.build(types.map((type,i)=>({id:'t'+i,type,slot:[0,3,5,8,11,14,17,20,24,27,30,33][i]})));
-svg.setAttribute('width','500');svg.style.overflow='visible';svg.setAttribute('height','625');
+const types=['olivier','mandarin','cat','ball','pelmen','sock','snowman','herring','remote','mandarin','ball','cat','olivier','sock'];
+const svg=ElkaTree.build(types.map((type,i)=>({id:'t'+i,type,slot:i*3})),{scene:'../public/img/scene.webp'});
 document.getElementById('t').appendChild(svg);
-</script>
-</body></html>
+</script></body></html>

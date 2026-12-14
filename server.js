@@ -188,7 +188,7 @@ const DEFAULT_META = {
 // ---------- Статика (css, js, картинки) ----------
 const MIME = {
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
 };
 function serveStatic(req, res, pathname) {
@@ -198,7 +198,7 @@ function serveStatic(req, res, pathname) {
   if (!file.startsWith(PUBLIC_DIR + path.sep)) return false;
   let data;
   try { data = fs.readFileSync(file); } catch { return false; }
-  send(res, 200, data, { 'Content-Type': MIME[ext], 'Cache-Control': (ext === '.png' || ext === '.jpg') ? 'public, max-age=86400' : 'public, max-age=300' });
+  send(res, 200, data, { 'Content-Type': MIME[ext], 'Cache-Control': ['.png', '.jpg', '.webp'].includes(ext) ? 'public, max-age=86400' : 'public, max-age=300' });
   return true;
 }
 
