@@ -9,8 +9,8 @@
   const CX = 277;           // ось ёлки
   const TIP = 28;           // макушка
   // Полуширина ёлки на высоте y — снято с картинки.
-  const OUTLINE = [[28, 0], [50, 25], [100, 45], [150, 70], [200, 92], [250, 112], [300, 130],
-    [350, 150], [400, 165], [450, 185], [500, 205], [550, 220], [590, 230]];
+  const OUTLINE = [[18, 0], [60, 16], [100, 32], [150, 58], [200, 84], [250, 106], [300, 128],
+    [350, 146], [400, 163], [450, 179], [500, 196], [550, 212], [600, 226]];
   const COLORS = ['#ff5d6c', '#ffd36b', '#6fd6ff', '#a6ff8f', '#ff9ff3', '#fff1c9'];
 
   function treeHalf(y) {
@@ -117,7 +117,7 @@
     defs(svg);
 
     // Сцена: зимний вечер, ёлка, подарки. Сверху лёгкое затемнение — при появлении оно «гаснет».
-    el('image', { href: opts.scene || `${base}/img/scene.webp`, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid slice' }, svg);
+    el('image', { href: opts.scene || `${base}/img/scene.webp?v=2`, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid slice' }, svg);
     el('rect', { x: 0, y: 0, width: W, height: H, fill: '#050b1f', class: 'et-dim' }, svg);
 
     // Гирлянда: тонкий провод и лампочки, загораются по очереди и мерцают вразнобой

@@ -173,12 +173,12 @@
     render(
       h('section', { class: 'hero' },
         h('h1', null, 'Ёлка желаний'),
-        h('p', { class: 'lead' }, 'Наряди ёлку и позови друзей. Каждый повесит игрушку с пожеланием, а прочитать их можно только в новогоднюю ночь.'),
-        h('p', { class: 'lead small' }, 'Подглядывать нельзя. Мы проверяли — даже кот не смог.')),
+        h('p', { class: 'lead' }, 'Друзья вешают игрушки с пожеланиями, а прочитать их можно только в новогоднюю ночь.')),
       h('div', { class: 'tree-wrap' }, treeSvg([
         { id: 'a', type: 'olivier', slot: 3 }, { id: 'b', type: 'mandarin', slot: 7 }, { id: 'c', type: 'cat', slot: 12 },
         { id: 'd', type: 'ball', slot: 1 }, { id: 'e', type: 'pelmen', slot: 20 }, { id: 'f', type: 'sock', slot: 15 },
       ])),
+      h('p', { class: 'lead small center' }, 'Подглядывать нельзя. Мы проверяли — даже кот не смог.'),
       form,
       h('ol', { class: 'card steps' },
         h('li', null, h('b', null, 'Создаёте ёлку'), ' и получаете две ссылки: одну для друзей, другую — секретную, для себя.'),

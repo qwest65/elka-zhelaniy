@@ -32,10 +32,11 @@ body {
 .logo-tree { display: inline-block; animation: wiggle 3s ease-in-out infinite; }
 
 h1, h2 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; margin: 0 0 .4em; }
-h1 { font-size: clamp(30px, 9vw, 44px); color: #fff; text-shadow: 0 2px 18px rgba(255, 211, 107, .35); }
+h1 { font-size: clamp(28px, 8vw, 44px); color: #fff; text-shadow: 0 2px 18px rgba(255, 211, 107, .35); }
 h2 { font-size: 20px; color: var(--gold); margin-top: .9em; }
 h2:first-child { margin-top: 0; }
-.hero { text-align: center; padding: 14px 4px 4px; }
+.hero { text-align: center; padding: 6px 4px 0; }
+.hero .lead { font-size: 16px; line-height: 1.4; }
 .kicker { color: var(--gold); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; margin: 0 0 6px; }
 .lead { color: var(--text); margin: 0 auto .5em; max-width: 30em; }
 .lead.small, .hint { color: var(--muted); font-size: 15px; }
@@ -118,17 +119,27 @@ textarea { resize: vertical; min-height: 110px; }
 .counter.low { color: #ffb4b4; font-weight: 700; }
 
 /* Ёлка (рисует js/tree.js) */
-.tree-wrap {
-  margin: 0 -16px; position: relative;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%);
+.tree-wrap { margin: 0 -16px; position: relative; }
+/* Картинка мягко растворяется в фоне со всех сторон */
+.tree {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 3%, #000 90%, transparent 100%),
+                      linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 3%, #000 90%, transparent 100%),
+              linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
 }
 @media (min-width: 600px) { .tree-wrap { margin: 0 auto; max-width: 520px; } }
 .et-dim { opacity: .12; pointer-events: none; }
 .grow .et-dim { animation: et-dim-in 2.4s ease-out both; }
 .et-lights, .et-fairy { mix-blend-mode: screen; }
 .et-cross { transform-origin: center; animation: et-cross var(--dur) ease-in-out var(--tw) infinite; }
-.tree { width: 100%; height: auto; display: block; overflow: visible; -webkit-tap-highlight-color: transparent; }
+.tree {
+  /* Ёлка целиком на экране телефона: не выше видимой высоты окна */
+  width: 100%; height: auto; display: block; margin: 0 auto;
+  max-height: calc(100svh - 190px); max-width: calc((100svh - 190px) * 550 / 720);
+  overflow: visible; -webkit-tap-highlight-color: transparent;
+}
 .tree * { transform-box: fill-box; }
 
 
@@ -218,3 +229,4 @@ textarea { resize: vertical; min-height: 110px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.center { text-align: center; }
