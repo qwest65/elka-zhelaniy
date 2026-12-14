@@ -378,6 +378,7 @@
     const skew = tree.now - Date.now(); // разница между часами сервера и телефона
     const serverNow = () => Date.now() + skew;
     const friendUrl = `${location.origin}${BASE}/t/${id}`;
+    const ownerUrl = `${location.origin}${BASE}/my/${id}#${key}`;
 
     const showWish = (toy) => {
       const t = TOY[toy.type] || TOY.ball;
@@ -442,6 +443,13 @@
         h('h2', null, tree.toys.length ? 'Кто что повесил' : 'Пока пусто'),
         tree.toys.length && !tree.opened ? h('p', { class: 'hint' }, 'Повесил незнакомец или в имени грубость? Такую игрушку можно убрать корзинкой 🗑.') : null,
         tree.toys.length ? list : h('p', { class: 'hint' }, 'Отправьте ссылку друзьям — и ёлка начнёт наряжаться. Можно намекнуть, что вы любите мандарины.')),
+      h('div', { class: 'card link-card secret' },
+        h('h2', null, '🔑 Ваша секретная ссылка'),
+        h('p', null, 'Только по ней можно открыть эту страницу и в новогоднюю ночь прочитать пожелания. Сохраните её себе — например, отправьте в «Избранное» Telegram или в заметки. Никому не показывайте.'),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn btn-ghost', type: 'button', onclick: (e) => copy(ownerUrl, e.currentTarget) }, 'Скопировать'),
+          navigator.share ? h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => navigator.share({ title: `Моя ёлка желаний: ${tree.name}`, text: 'Моя секретная ссылка на ёлку — не терять! 🔑', url: ownerUrl }).catch(() => {}) }, 'Отправить себе') : null),
+        h('p', { class: 'hint' }, 'На этом телефоне ёлка ещё есть на главной странице в списке «Ваши ёлки» — но только в этом браузере.')),
       h('details', { class: 'card danger' },
         h('summary', null, '🗑 Удалить мою ёлку'),
         h('p', null, 'Если передумали: ёлка, все игрушки и пожелания исчезнут навсегда, а ссылки перестанут открываться. Даже Дед Мороз не восстановит.'),
