@@ -24,7 +24,8 @@ const CONFIG = {
 };
 
 const MAX_TOYS = 50;
-const TOY_TYPES = ['olivier', 'mandarin', 'cat', 'ball', 'sock', 'pelmen', 'snowman', 'herring', 'remote'];
+const TOY_TYPES = ['olivier', 'mandarin', 'cat', 'ball', 'sock', 'pelmen', 'snowman', 'herring', 'remote',
+  'champagne', 'gingerbread', 'santa', 'deer', 'bell', 'icicle', 'candy', 'cucumber', 'mitten', 'holodets', 'cracker', 'bunny', 'clock', 'penguin', 'cone'];
 const LIMITS = { treeName: 40, author: 40, wish: 200 };
 const PUBLIC_DIR = path.join(__dirname, 'public');
 if (CONFIG.basePath && !/^(\/[a-z0-9-]+)+$/.test(CONFIG.basePath)) throw new Error('BASE_PATH: только вида /elka');

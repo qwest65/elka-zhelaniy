@@ -279,13 +279,36 @@
   function toyForm(tree) {
     const openedAt = Date.now();
     let chosen = null;
-    const picker = h('div', { class: 'picker', role: 'radiogroup', 'aria-label': 'Выберите игрушку' },
-      TOYS.map((t) => {
+    // Игрушки листаются страницами по 6 штук
+    const ORDER = ['olivier', 'mandarin', 'cat', 'santa', 'champagne', 'pelmen',
+      'ball', 'sock', 'snowman', 'herring', 'remote', 'deer',
+      'bell', 'icicle', 'candy', 'cucumber', 'mitten', 'holodets',
+      'cracker', 'bunny', 'clock', 'penguin', 'cone', 'gingerbread'];
+    const list = [...ORDER.map((id) => TOY[id]).filter(Boolean), ...TOYS.filter((t) => !ORDER.includes(t.id))];
+    const pages = [];
+    for (let i = 0; i < list.length; i += 6) pages.push(list.slice(i, i + 6));
+    const track = h('div', { class: 'picker-track', role: 'radiogroup', 'aria-label': 'Выберите игрушку' },
+      pages.map((page) => h('div', { class: 'picker' }, page.map((t) => {
         const input = h('input', { type: 'radio', name: 'type', value: t.id, id: `toy-${t.id}`, class: 'sr-only', onchange: () => {
           chosen = t.id; jokeLine.textContent = `${t.title}: ${t.joke}`;
         } });
         return h('label', { class: 'pick', for: `toy-${t.id}` }, input, toyArt(t.id, 52), h('span', null, t.title));
-      }));
+      }))));
+    const dots = pages.map((_, i) => h('button', { class: 'dot', type: 'button', 'aria-label': `Страница ${i + 1}`, onclick: () => go(i) }));
+    const prev = h('button', { class: 'pager-arrow', type: 'button', 'aria-label': 'Назад', onclick: () => go(cur - 1) }, '‹');
+    const next = h('button', { class: 'pager-arrow', type: 'button', 'aria-label': 'Ещё игрушки', onclick: () => go(cur + 1) }, '›');
+    let cur = 0;
+    function go(i) { i = Math.max(0, Math.min(pages.length - 1, i)); track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }
+    function mark() {
+      cur = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+      prev.disabled = cur === 0; next.disabled = cur === pages.length - 1;
+    }
+    track.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+    setTimeout(mark, 0);
+    const picker = h('div', { class: 'picker-box' }, track,
+      h('div', { class: 'pager' }, prev, h('div', { class: 'dots' }, dots), next),
+      h('p', { class: 'hint center swipe-hint' }, `Листайте вбок — всего ${list.length} игрушки 👉`));
     const jokeLine = h('p', { class: 'joke' }, 'Выберите игрушку — у каждой свой характер.');
     const author = h('input', { id: 'author', maxlength: 40, autocomplete: 'nickname', placeholder: 'Как вас подписать?' });
     const wish = h('textarea', { id: 'wish', rows: 4, maxlength: WISH_MAX, placeholder: 'Желаю, чтобы оливье не заканчивалось, а мандарины чистились с первого раза…' });
@@ -319,7 +342,7 @@
     h('h2', null, 'Шаг 1. Выберите игрушку'), picker, jokeLine,
     h('h2', null, h('label', { for: 'author' }, 'Шаг 2. Ваше имя')),
     h('p', { class: 'hint form-hint' }, `Чтобы ${tree.name} знал(а), от кого игрушка.`), author,
-    h('h2', null, h('label', { for: 'wish' }, `Шаг 3. Пожелание для ${tree.name}`)), wish,
+    h('h2', null, h('label', { for: 'wish' }, 'Шаг 3. Ваше пожелание')), wish,
     h('div', { class: 'wish-meta' }, h('span', null, '🔒 Откроется в полночь на 1 января'), counter),
     trap, btn, status);
   }
