@@ -188,14 +188,11 @@
 
     const mine = myTrees();
     render(
-      banner({
-        title: ['Ёлка', h('br'), 'желаний'],
-        text: 'Друзья вешают игрушки с пожеланиями.',
-        gold: 'Читать — только в новогоднюю ночь!',
-        button: scrollBtn('🎄 Нарядить ёлку', form),
-        toys: ['olivier', 'mandarin', 'cat', 'ball', 'pelmen', 'sock', 'snowman', 'herring', 'remote', 'mandarin', 'ball', 'cat', 'olivier', 'sock']
-          .map((type, i) => ({ id: 'd' + i, type, slot: [16, 14, 23, 9, 25, 17, 20, 12, 15, 32, 36, 18, 3, 13][i] })),
-      }),
+      // Главная картинка — готовое изображение, без изменений
+      h('a', { class: 'hero-img', href: '#tree-name', 'aria-label': 'Нарядить свою ёлку', onclick: (e) => {
+        e.preventDefault(); form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => nameInput.focus({ preventScroll: true }), 400);
+      } }, h('img', { src: `${BASE}/img/hero.jpg?v=1`, width: 1200, height: 630, alt: 'Ёлка желаний. Друзья вешают игрушки с пожеланиями. Читать — только в новогоднюю ночь!' })),
       h('p', { class: 'lead small center' }, 'Подглядывать нельзя. Мы проверяли — даже кот не смог.'),
       form,
       h('ol', { class: 'card steps' },

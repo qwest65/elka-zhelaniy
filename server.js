@@ -174,7 +174,7 @@ function renderPage(res, { title, description, url, noindex = false, status = 20
     .replaceAll('{{TITLE}}', escapeHtml(title))
     .replaceAll('{{DESCRIPTION}}', escapeHtml(description))
     .replaceAll('{{URL}}', escapeHtml(url))
-    .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og.jpg?v=4'))
+    .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og.jpg?v=5'))
     .replaceAll('{{BASE}}', CONFIG.basePath)
     .replaceAll('{{ROBOTS}}', noindex ? 'noindex, nofollow' : 'index, follow');
   send(res, status, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });

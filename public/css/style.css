@@ -260,3 +260,8 @@ textarea { resize: vertical; min-height: 110px; }
   box-shadow: 0 .667cqw 0 #c98a14;
 }
 .banner-txt .badge:active { transform: translateY(.4cqw); box-shadow: 0 .267cqw 0 #c98a14; }
+
+/* Главная картинка (готовое изображение) */
+.hero-img { display: block; margin: 0 -16px 8px; -webkit-tap-highlight-color: transparent; }
+.hero-img img { display: block; width: 100%; height: auto; }
+@media (min-width: 600px) { .hero-img { margin: 8px auto 12px; max-width: 900px; } .hero-img img { border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); } }
