@@ -77,7 +77,7 @@
   }
 
   function star(svg) {
-    const outer = el('g', { class: 'et-star', transform: `translate(${CX} ${TIP - 12}) scale(1.25)` }, svg);
+    const outer = el('g', { class: 'et-star', transform: `translate(${CX + 1} ${TIP + 4}) scale(1.25)` }, svg);
     const g = el('g', { class: 'et-star-inner' }, outer);
     el('circle', { r: 48, fill: 'url(#et-starglow)', class: 'et-starglow' }, g);
     // Блик-крестик, как у звезды на фотографии

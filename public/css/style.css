@@ -140,6 +140,8 @@ textarea { resize: vertical; min-height: 110px; }
   overflow: visible; -webkit-tap-highlight-color: transparent;
 }
 .tree * { transform-box: fill-box; }
+/* Звезда и игрушки стоят ровно в своей точке (масштаб — от их центра, а не от угла) */
+.tree .et-star, .tree .toy { transform-box: view-box; transform-origin: 0 0; }
 
 
 .et-halo { transform-origin: center; animation: et-twinkle var(--dur) ease-in-out var(--tw) infinite; }
