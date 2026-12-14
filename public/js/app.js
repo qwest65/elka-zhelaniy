@@ -222,27 +222,52 @@
     const ownerUrl = `${location.origin}${BASE}/my/${id}#${key}`;
     history.replaceState(null, '', `${BASE}/my/${id}#${key}`);
 
-    const friendCopy = h('button', { class: 'btn', type: 'button', onclick: (e) => copy(friendUrl, e.currentTarget) }, 'Скопировать ссылку');
-    const ownerCopy = h('button', { class: 'btn btn-ghost', type: 'button', onclick: (e) => copy(ownerUrl, e.currentTarget) }, 'Скопировать мою ссылку');
-    const share = navigator.share
-      ? h('button', { class: 'btn', type: 'button', onclick: () => navigator.share({ title: `Ёлка желаний: ${name}`, text: 'Повесь мне игрушку с пожеланием! 🎄', url: friendUrl }).catch(() => {}) }, '📤 Отправить друзьям')
+    // Сначала — сохранить ключ. Пока не сохранён, шаг «Позвать друзей» закрыт.
+    let saved = false;
+    const friendsCard = h('div', { class: 'card link-card locked' });
+    const openBtn = h('a', { class: 'btn btn-big locked', href: `${BASE}/my/${id}#${key}`, 'aria-disabled': 'true', onclick: (e) => {
+      e.preventDefault(); if (saved) viewOwner(id, key);
+    } }, 'Открыть мою ёлку →');
+    const savedNote = h('p', { class: 'saved-note', hidden: true }, '✅ Ключ сохранён. Теперь — зовите друзей!');
+    const check = h('input', { type: 'checkbox', id: 'saved-check', onchange: (e) => { if (e.target.checked) unlock(); } });
+    function unlock() {
+      if (saved) return;
+      saved = true; check.checked = true; savedNote.hidden = false;
+      friendsCard.classList.remove('locked'); openBtn.classList.remove('locked'); openBtn.removeAttribute('aria-disabled');
+      friendsCard.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      setTimeout(() => friendsCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+    }
+
+    const ownerSend = navigator.share
+      ? h('button', { class: 'btn', type: 'button', onclick: () => navigator.share({ title: `Моя ёлка желаний: ${name}`, text: 'Моя секретная ссылка на ёлку — не терять! 🔑', url: ownerUrl }).then(unlock).catch(() => {}) }, '📤 Отправить себе')
       : null;
+    const ownerCopy = h('button', { class: navigator.share ? 'btn btn-ghost' : 'btn', type: 'button', onclick: async (e) => { await copy(ownerUrl, e.currentTarget); unlock(); } }, 'Скопировать');
+
+    const share = navigator.share
+      ? h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => navigator.share({ title: `Ёлка желаний: ${name}`, text: 'Повесь мне игрушку с пожеланием! 🎄', url: friendUrl }).catch(() => {}) }, '📤 Отправить друзьям')
+      : null;
+    const friendCopy = h('button', { class: navigator.share ? 'btn btn-ghost' : 'btn', type: 'button', disabled: true, onclick: (e) => copy(friendUrl, e.currentTarget) }, 'Скопировать ссылку');
+    friendsCard.append(
+      h('h2', null, 'Шаг 3. Позовите друзей 🎁'),
+      h('p', { class: 'lock-hint' }, 'Сначала сохраните ключ выше ☝️'),
+      h('p', null, 'Отправьте эту ссылку в чат или друзьям. По ней они повесят на вашу ёлку игрушки с пожеланиями.'),
+      h('div', { class: 'row' }, share, friendCopy),
+      h('input', { class: 'link', readonly: true, value: friendUrl, onfocus: (e) => e.target.select() }));
 
     render(
       h('section', { class: 'hero' },
         h('h1', null, 'Ёлка готова! 🎉'),
-        h('p', { class: 'lead' }, `${name}, осталось два простых шага.`)),
-      h('div', { class: 'card link-card' },
-        h('h2', null, 'Шаг 2. Позовите друзей 🎁'),
-        h('p', null, 'Отправьте эту ссылку в чат или друзьям. По ней они повесят на вашу ёлку игрушки с пожеланиями.'),
-        h('div', { class: 'row' }, share, friendCopy),
-        h('input', { class: 'link', readonly: true, value: friendUrl, onfocus: (e) => e.target.select() })),
+        h('p', { class: 'lead' }, `${name}, осталось два шага. Начните с самого важного.`)),
       h('div', { class: 'card link-card secret' },
-        h('h2', null, 'Шаг 3. Сохраните свою ссылку 🔑'),
-        h('p', null, 'Это ваш личный ключ. По нему вы будете смотреть ёлку, а в новогоднюю ночь — читать пожелания. Скопируйте и сохраните в заметки. Никому не показывайте: потеряется — ёлку не открыть.'),
-        h('div', { class: 'row' }, ownerCopy),
-        h('input', { class: 'link', readonly: true, value: ownerUrl, onfocus: (e) => e.target.select() })),
-      h('a', { class: 'btn btn-big', href: `${BASE}/my/${id}#${key}`, onclick: (e) => { e.preventDefault(); viewOwner(id, key); } }, 'Открыть мою ёлку →'),
+        h('h2', null, 'Шаг 2. Сохраните ключ от ёлки 🔑'),
+        h('p', null, 'Это ваша личная ссылка — ', h('b', null, 'единственный способ'), ' открыть ёлку и в новогоднюю ночь прочитать пожелания. Регистрации нет, поэтому восстановить её нельзя.'),
+        h('p', null, 'Отправьте её себе в «Избранное» Telegram или скопируйте в заметки. Никому не показывайте.'),
+        h('div', { class: 'row' }, ownerSend, ownerCopy),
+        h('input', { class: 'link', readonly: true, value: ownerUrl, onfocus: (e) => e.target.select() }),
+        h('label', { class: 'check', for: 'saved-check' }, check, ' Я сохранил(а) ссылку'),
+        savedNote),
+      friendsCard,
+      openBtn,
     );
   }
 
@@ -254,6 +279,7 @@
     try { tree = await api('GET', `${BASE}/api/trees/${id}`); } catch (err) { return render(errorBox(err.message)); }
     document.title = `Ёлка желаний: ${tree.name} 🎄`;
     const full = tree.toys.length >= tree.max;
+    const mineHere = myTrees().find((t) => t.id === id);
 
     render(
       banner({
@@ -263,6 +289,10 @@
         button: full ? null : scrollBtn('🎄 Повесить игрушку', () => document.querySelector('.toy-form')),
         toys: tree.toys,
       }),
+      mineHere ? h('div', { class: 'card link-card secret' },
+        h('h2', null, '🔑 Это ваша ёлка!'),
+        h('p', null, 'Эта ссылка — для друзей. Свою ёлку с игрушками и таймером смотрите на личной странице.'),
+        h('a', { class: 'btn btn-big', href: `${BASE}/my/${id}#${mineHere.key}` }, 'Открыть мою страницу →')) : null,
       full ? null : h('div', { class: 'card invite' },
         h('h2', null, `🎄 ${tree.name} зовёт вас на свою ёлку!`),
         h('p', null, 'Это новогодняя игра. Вы выбираете смешную игрушку и пишете тёплое пожелание. ',

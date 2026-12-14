@@ -301,3 +301,12 @@ textarea { resize: vertical; min-height: 110px; }
 .dot.on { background: var(--gold); transform: scale(1.3); }
 .swipe-hint { margin: 6px 0 0; font-size: 13px; }
 .pick { position: relative; }
+
+/* Пока ключ не сохранён, следующий шаг приглушён */
+.locked { opacity: .45; filter: grayscale(.4); pointer-events: none; }
+.lock-hint { display: none; color: var(--gold); font-weight: 700; margin: 0 0 6px; }
+.locked .lock-hint { display: block; }
+.check { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-weight: 600; cursor: pointer; }
+.check input { width: 24px; height: 24px; accent-color: #ffbf3f; flex: none; }
+.saved-note { color: #a6ff8f; font-weight: 700; margin: 10px 0 0; }
+.btn:disabled { opacity: .6; }
