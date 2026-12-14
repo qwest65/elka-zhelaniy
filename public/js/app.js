@@ -258,11 +258,18 @@
     render(
       banner({
         title: ['Ёлка', h('br'), tree.name],
-        text: tree.toys.length ? `Уже висит ${toysWord(tree.toys.length)}.` : 'Пока ни одной игрушки — станьте первым!',
-        gold: 'Читать — только в новогоднюю ночь!',
-        button: full ? null : scrollBtn('🎄 Повесь игрушку', () => document.querySelector('.toy-form')),
+        text: `${tree.name} зовёт вас повесить игрушку с пожеланием.`,
+        gold: 'Прочитает — в новогоднюю ночь!',
+        button: full ? null : scrollBtn('🎄 Повесить игрушку', () => document.querySelector('.toy-form')),
         toys: tree.toys,
       }),
+      full ? null : h('div', { class: 'card invite' },
+        h('h2', null, `🎄 ${tree.name} зовёт вас на свою ёлку!`),
+        h('p', null, 'Это новогодняя игра. Вы выбираете смешную игрушку и пишете тёплое пожелание. ',
+          h('b', null, tree.name), ' сразу увидит вашу игрушку на ёлке, а прочитать пожелание сможет только в новогоднюю ночь — как подарок под ёлкой.'),
+        h('p', { class: 'hint' }, tree.toys.length
+          ? `На ёлке уже ${toysWord(tree.toys.length)}. Регистрация не нужна, займёт минуту.`
+          : 'Ваша игрушка будет первой! Регистрация не нужна, займёт минуту.')),
       full
         ? h('div', { class: 'card' }, h('p', null, 'Ёлка полностью наряжена — веток не осталось! Можно сделать свою.'), h('a', { class: 'btn btn-big', href: BASE + '/' }, 'Хочу свою ёлку'))
         : toyForm(tree),
@@ -290,7 +297,7 @@
     });
     const trap = h('input', { name: 'website', tabindex: '-1', autocomplete: 'off', class: 'trap', 'aria-hidden': 'true' });
     const status = h('p', { class: 'form-status', role: 'status' });
-    const btn = h('button', { class: 'btn btn-big', type: 'submit' }, 'Повесить на ёлку');
+    const btn = h('button', { class: 'btn btn-big', type: 'submit' }, '🎁 Повесить на ёлку');
 
     return h('form', { class: 'card toy-form', novalidate: true, onsubmit: async (e) => {
       e.preventDefault();
@@ -306,12 +313,13 @@
         viewThanks(tree, res.toy);
       } catch (err) {
         status.textContent = err.message;
-        btn.disabled = false; btn.textContent = 'Повесить на ёлку';
+        btn.disabled = false; btn.textContent = '🎁 Повесить на ёлку';
       }
     } },
-    h('h2', null, '1. Выберите игрушку'), picker, jokeLine,
-    h('h2', null, h('label', { for: 'author' }, '2. Ваше имя')), author,
-    h('h2', null, h('label', { for: 'wish' }, '3. Пожелание')), wish,
+    h('h2', null, 'Шаг 1. Выберите игрушку'), picker, jokeLine,
+    h('h2', null, h('label', { for: 'author' }, 'Шаг 2. Ваше имя')),
+    h('p', { class: 'hint form-hint' }, `Чтобы ${tree.name} знал(а), от кого игрушка.`), author,
+    h('h2', null, h('label', { for: 'wish' }, `Шаг 3. Пожелание для ${tree.name}`)), wish,
     h('div', { class: 'wish-meta' }, h('span', null, '🔒 Откроется в полночь на 1 января'), counter),
     trap, btn, status);
   }
@@ -383,7 +391,7 @@
         h('div', { class: 'toy-item-body' },
           h('p', { class: 'toy-item-who' }, h('b', null, toy.author), ` · ${t.title}`),
           tree.opened ? h('p', { class: 'wish-text' }, toy.wish) : h('p', { class: 'wish-locked' }, '🔒 Пожелание спит до Нового года')),
-        h('button', { class: 'icon-btn', type: 'button', title: 'Снять игрушку', 'aria-label': `Снять игрушку от ${toy.author}`, onclick: () => removeToy(toy, li) }, '🗑'),
+        h('button', { class: 'icon-btn remove-btn', type: 'button', title: 'Убрать игрушку', 'aria-label': `Убрать игрушку от ${toy.author}`, onclick: () => removeToy(toy, li) }, '✕'),
       );
       return li;
     }));
@@ -409,6 +417,7 @@
           navigator.share ? h('button', { class: 'btn', type: 'button', onclick: () => navigator.share({ title: `Ёлка желаний: ${tree.name}`, text: 'Повесь мне игрушку с пожеланием! 🎄', url: friendUrl }).catch(() => {}) }, 'Отправить') : null)),
       h('div', { class: 'card' },
         h('h2', null, tree.toys.length ? 'Кто что повесил' : 'Пока пусто'),
+        tree.toys.length && !tree.opened ? h('p', { class: 'hint' }, 'Повесил незнакомец или в имени грубость? Такую игрушку можно убрать крестиком ✕.') : null,
         tree.toys.length ? list : h('p', { class: 'hint' }, 'Отправьте ссылку друзьям — и ёлка начнёт наряжаться. Можно намекнуть, что вы любите мандарины.')),
       h('details', { class: 'card danger' },
         h('summary', null, '🗑 Удалить мою ёлку'),
