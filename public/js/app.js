@@ -80,6 +80,14 @@
     } catch { return new Date(openAt).toLocaleString('ru-RU'); }
   }
 
+  // Когда повесили игрушку: «14 декабря, 22:15» (по часовому поясу хозяина)
+  function formatHung(ms, tz) {
+    if (!ms) return '';
+    try {
+      return new Intl.DateTimeFormat('ru-RU', { timeZone: tz, day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ms);
+    } catch { return new Date(ms).toLocaleString('ru-RU'); }
+  }
+
   function countdownText(ms) {
     if (ms <= 0) return 'Пора!';
     const s = Math.floor(ms / 1000);
@@ -415,6 +423,7 @@
       openModal(
         h('div', { class: 'modal-toy' }, toyArt(toy.type, 96)),
         h('p', { class: 'modal-title' }, `${t.title} от ${toy.author}`),
+        toy.createdAt ? h('p', { class: 'toy-time center' }, `🕒 Повесили ${formatHung(toy.createdAt, tree.tz)}`) : null,
         tree.opened
           ? h('p', { class: 'wish-text' }, toy.wish)
           : h('p', { class: 'wish-locked' }, `🔒 Пожелание откроется ${formatOpen(tree.openAt, tree.tz)}. Потерпите — оливье тоже настаивается.`),
@@ -444,6 +453,7 @@
         h('button', { class: 'toy-item-art', type: 'button', 'aria-label': 'Открыть', onclick: () => showWish(toy) }, toyArt(toy.type, 44)),
         h('div', { class: 'toy-item-body' },
           h('p', { class: 'toy-item-who' }, h('b', null, toy.author), ` · ${t.title}`),
+          toy.createdAt ? h('p', { class: 'toy-time' }, `🕒 ${formatHung(toy.createdAt, tree.tz)}`) : null,
           tree.opened ? h('p', { class: 'wish-text' }, toy.wish) : h('p', { class: 'wish-locked' }, '🔒 Пожелание спит до Нового года')),
         h('button', { class: 'icon-btn remove-btn', type: 'button', title: 'Убрать игрушку', 'aria-label': `Убрать игрушку от ${toy.author}`, onclick: () => removeToy(toy, li) }, '🗑'),
       );

@@ -310,3 +310,4 @@ textarea { resize: vertical; min-height: 110px; }
 .check input { width: 24px; height: 24px; accent-color: #ffbf3f; flex: none; }
 .saved-note { color: #a6ff8f; font-weight: 700; margin: 10px 0 0; }
 .btn:disabled { opacity: .6; }
+.toy-time { color: var(--muted); font-size: 13px; margin: 2px 0 4px; }
