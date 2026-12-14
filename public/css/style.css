@@ -280,7 +280,5 @@ textarea { resize: vertical; min-height: 110px; }
 .how-ico { font-size: 28px; flex: none; }
 .form-hint { margin: -4px 0 12px; }
 .link-card .row { margin: 6px 0 10px; }
-.remove-btn { font-size: 16px; color: var(--muted); opacity: .55; }
-.remove-btn:hover, .remove-btn:focus-visible { opacity: 1; }
 .invite { border-color: rgba(255, 211, 107, .45); }
 .invite h2 { margin-top: 0; }

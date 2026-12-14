@@ -391,7 +391,7 @@
         h('div', { class: 'toy-item-body' },
           h('p', { class: 'toy-item-who' }, h('b', null, toy.author), ` · ${t.title}`),
           tree.opened ? h('p', { class: 'wish-text' }, toy.wish) : h('p', { class: 'wish-locked' }, '🔒 Пожелание спит до Нового года')),
-        h('button', { class: 'icon-btn remove-btn', type: 'button', title: 'Убрать игрушку', 'aria-label': `Убрать игрушку от ${toy.author}`, onclick: () => removeToy(toy, li) }, '✕'),
+        h('button', { class: 'icon-btn remove-btn', type: 'button', title: 'Убрать игрушку', 'aria-label': `Убрать игрушку от ${toy.author}`, onclick: () => removeToy(toy, li) }, '🗑'),
       );
       return li;
     }));
@@ -417,7 +417,7 @@
           navigator.share ? h('button', { class: 'btn', type: 'button', onclick: () => navigator.share({ title: `Ёлка желаний: ${tree.name}`, text: 'Повесь мне игрушку с пожеланием! 🎄', url: friendUrl }).catch(() => {}) }, 'Отправить') : null)),
       h('div', { class: 'card' },
         h('h2', null, tree.toys.length ? 'Кто что повесил' : 'Пока пусто'),
-        tree.toys.length && !tree.opened ? h('p', { class: 'hint' }, 'Повесил незнакомец или в имени грубость? Такую игрушку можно убрать крестиком ✕.') : null,
+        tree.toys.length && !tree.opened ? h('p', { class: 'hint' }, 'Повесил незнакомец или в имени грубость? Такую игрушку можно убрать корзинкой 🗑.') : null,
         tree.toys.length ? list : h('p', { class: 'hint' }, 'Отправьте ссылку друзьям — и ёлка начнёт наряжаться. Можно намекнуть, что вы любите мандарины.')),
       h('details', { class: 'card danger' },
         h('summary', null, '🗑 Удалить мою ёлку'),
