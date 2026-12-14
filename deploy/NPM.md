@@ -24,7 +24,7 @@
 
 Проверка до сертификата:
 
-    curl -s -o /dev/null -w "%{http_code}\n" -H "Host: ДОМЕН" http://127.0.0.1/
+    curl -s -o /dev/null -w "%{http_code}\n" -H "Host: elka.zhelaniy.mooo.com" http://127.0.0.1/
 
 ## Обновлять сайт
 Просто изменения в `main` на GitHub — через 2–3 минуты они на сервере. База не трогается.
