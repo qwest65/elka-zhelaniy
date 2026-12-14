@@ -7,7 +7,7 @@ h1{font-size:84px;margin:0;line-height:1;text-shadow:0 4px 30px rgba(255,211,107
 p{font:600 28px/1.35 system-ui,sans-serif;color:#f4f1ea;margin:24px 0 0}
 .gold{color:#ffd36b}
 .badge{display:inline-block;margin-top:30px;font:700 26px system-ui,sans-serif;color:#3a1d00;background:linear-gradient(#ffe08f,#ffbf3f);padding:14px 28px;border-radius:999px;box-shadow:0 8px 0 #c98a14}
-#t{position:absolute;left:338.4px;top:22px;width:515.6px;height:675px}
+#t{position:absolute;left:0;top:22px;width:1200px;height:675px}
 #t svg{width:100%;height:100%;overflow:visible}
 .et-dim{opacity:0}.et-lights,.et-fairy{mix-blend-mode:screen}
 </style></head><body>
@@ -20,6 +20,6 @@ p{font:600 28px/1.35 system-ui,sans-serif;color:#f4f1ea;margin:24px 0 0}
 <script src="../public/js/tree.js"></script>
 <script>
 const types=['olivier','mandarin','cat','ball','pelmen','sock','snowman','herring','remote','mandarin','ball','cat','olivier','sock'];
-const svg=ElkaTree.build(types.map((type,i)=>({id:'t'+i,type,slot:[16,14,23,9,25,17,20,12,15,32,36,18,3,13][i]})),{scene:'../public/img/scene.webp'});
+const svg=ElkaTree.build(types.map((type,i)=>({id:'t'+i,type,slot:[16,14,23,9,25,17,20,12,15,32,36,18,3,13][i]})),{scene:'../public/img/scene-wide.webp'});
 document.getElementById('t').appendChild(svg);
 </script></body></html>

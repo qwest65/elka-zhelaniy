@@ -6,6 +6,8 @@
   const NS = 'http://www.w3.org/2000/svg';
   // Размер сцены в «единицах» (картинка 1100×1440 рисуется как 550×720).
   const W = 550, H = 720;
+  // Широкая сцена (как в превью): картинка 1280×720, ёлка в её середине
+  const X0 = -361, FULLW = 1280;
   const CX = 277;           // ось ёлки
   const TIP = 28;           // макушка
   // Полуширина ёлки на высоте y — снято с картинки.
@@ -111,14 +113,14 @@
     const rnd = seeded(7);
     const base = (document.querySelector('meta[name="elka-base"]') || {}).content || '';
     const svg = el('svg', {
-      viewBox: `0 0 ${W} ${H}`, class: 'tree' + (opts.intro ? ' grow' : ''), role: 'img',
+      viewBox: `${X0} 0 ${FULLW} ${H}`, class: 'tree' + (opts.intro ? ' grow' : ''), role: 'img',
       'aria-label': opts.label || 'Новогодняя ёлка',
     });
     defs(svg);
 
     // Сцена: зимний вечер, ёлка, подарки. Сверху лёгкое затемнение — при появлении оно «гаснет».
-    el('image', { href: opts.scene || `${base}/img/scene.webp?v=2`, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid slice' }, svg);
-    el('rect', { x: 0, y: 0, width: W, height: H, fill: '#050b1f', class: 'et-dim' }, svg);
+    el('image', { href: opts.scene || `${base}/img/scene-wide.webp?v=3`, x: X0, y: 0, width: FULLW, height: H, preserveAspectRatio: 'xMidYMid slice' }, svg);
+    el('rect', { x: X0, y: 0, width: FULLW, height: H, fill: '#050b1f', class: 'et-dim' }, svg);
 
     // Гирлянда: тонкий провод и лампочки, загораются по очереди и мерцают вразнобой
     const lights = el('g', { class: 'et-lights' }, svg);
@@ -168,6 +170,7 @@
       art.innerHTML = (window.ELKA_TOYS.find((t) => t.id === toy.type) || window.ELKA_TOYS[3]).svg;
       el('circle', { cx: -5, cy: -4, r: 9, fill: 'url(#et-glass)' }, inner);
       if (opts.onToy) {
+        el('circle', { cx: 0, cy: 0, r: 20, fill: 'transparent' }, g); // палец легче попадает
         const t = window.ELKA_TOYS.find((x) => x.id === toy.type);
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');

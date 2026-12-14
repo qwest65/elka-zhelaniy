@@ -123,21 +123,20 @@ textarea { resize: vertical; min-height: 110px; }
 /* Картинка мягко растворяется в фоне со всех сторон */
 .tree {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 3%, #000 90%, transparent 100%),
-                      linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+                      linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to bottom, transparent 0, #000 3%, #000 90%, transparent 100%),
-              linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+              linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-composite: intersect;
 }
-@media (min-width: 600px) { .tree-wrap { margin: 0 auto; max-width: 520px; } }
+@media (min-width: 600px) { .tree-wrap { margin: 0 auto; max-width: 900px; } }
 .et-dim { opacity: .12; pointer-events: none; }
 .grow .et-dim { animation: et-dim-in 2.4s ease-out both; }
 .et-lights, .et-fairy { mix-blend-mode: screen; }
 .et-cross { transform-origin: center; animation: et-cross var(--dur) ease-in-out var(--tw) infinite; }
 .tree {
-  /* Ёлка целиком на экране телефона: не выше видимой высоты окна */
+  /* Широкая зимняя картина с ёлкой посередине */
   width: 100%; height: auto; display: block; margin: 0 auto;
-  max-height: calc(100svh - 190px); max-width: calc((100svh - 190px) * 550 / 720);
   overflow: visible; -webkit-tap-highlight-color: transparent;
 }
 .tree * { transform-box: fill-box; }
