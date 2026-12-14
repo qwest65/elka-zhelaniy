@@ -208,7 +208,8 @@
         h('li', null, h('span', { class: 'how-ico' }, '🔒'), h('span', null, h('b', null, 'В новогоднюю ночь'), ' вы читаете все пожелания. Раньше — никак, даже кот не смог подсмотреть'))),
       form,
       mine.length ? h('div', { class: 'card' },
-        h('h2', null, 'Мои ёлки на этом устройстве'),
+        h('h2', null, 'Ваши ёлки'),
+        h('p', { class: 'hint' }, 'Нажмите, чтобы открыть свою ёлку. Этот список видите только вы: он хранится в вашем телефоне.'),
         h('ul', { class: 'my-list' }, mine.map((t) => h('li', null, h('a', { href: `${BASE}/my/${t.id}#${t.key}` }, `🎄 ${t.name}`))))) : null,
     );
   }
@@ -410,8 +411,8 @@
         h('h2', null, tree.toys.length ? 'Кто что повесил' : 'Пока пусто'),
         tree.toys.length ? list : h('p', { class: 'hint' }, 'Отправьте ссылку друзьям — и ёлка начнёт наряжаться. Можно намекнуть, что вы любите мандарины.')),
       h('details', { class: 'card danger' },
-        h('summary', null, 'Удалить ёлку целиком'),
-        h('p', null, 'Ёлка и все пожелания исчезнут навсегда. Даже Дед Мороз не восстановит.'),
+        h('summary', null, '🗑 Удалить мою ёлку'),
+        h('p', null, 'Если передумали: ёлка, все игрушки и пожелания исчезнут навсегда, а ссылки перестанут открываться. Даже Дед Мороз не восстановит.'),
         h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => {
           if (!confirm('Точно удалить ёлку со всеми игрушками?')) return;
           try { await api('DELETE', `${BASE}/api/trees/${id}`, null, key); forgetTree(id); location.href = BASE + '/'; } catch (err) { alert(err.message); }

@@ -169,6 +169,10 @@ function readJson(req, maxBytes = 4096) {
 
 // ---------- Страница с превью для мессенджеров ----------
 const TEMPLATE = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+// Версия файлов сайта: меняется при каждом обновлении, чтобы телефоны сразу брали свежие
+const ASSET_V = crypto.createHash('sha1')
+  .update(['css/style.css', 'js/toys.js', 'js/tree.js', 'js/app.js'].map((f) => fs.readFileSync(path.join(PUBLIC_DIR, f))).join('\n'))
+  .digest('hex').slice(0, 10);
 function renderPage(res, { title, description, url, noindex = false, status = 200 }) {
   const html = TEMPLATE
     .replaceAll('{{TITLE}}', escapeHtml(title))
@@ -176,6 +180,7 @@ function renderPage(res, { title, description, url, noindex = false, status = 20
     .replaceAll('{{URL}}', escapeHtml(url))
     .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og.jpg?v=5'))
     .replaceAll('{{BASE}}', CONFIG.basePath)
+    .replaceAll('{{V}}', ASSET_V)
     .replaceAll('{{ROBOTS}}', noindex ? 'noindex, nofollow' : 'index, follow');
   send(res, status, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
 }
