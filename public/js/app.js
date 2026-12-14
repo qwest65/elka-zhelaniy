@@ -129,6 +129,23 @@
     return svg;
   }
 
+  // Баннер как в превью: зимняя картина, слева заголовок, текст и кнопка
+  function banner({ title, text, gold, button, toys, treeOpts }) {
+    return h('section', { class: 'banner' },
+      treeSvg(toys, treeOpts),
+      h('div', { class: 'banner-shade' }),
+      h('div', { class: 'banner-txt' },
+        h('h1', null, title),
+        h('p', null, text, gold ? h('span', { class: 'gold' }, ' ' + gold) : null),
+        button || null));
+  }
+  function scrollBtn(label, target) {
+    return h('button', { class: 'badge', type: 'button', onclick: () => {
+      const el = typeof target === 'function' ? target() : target;
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); const f = el.querySelector('input, textarea'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); }
+    } }, label);
+  }
+
   // ---------- Окошко (модальное) ----------
   function openModal(...content) {
     modal.replaceChildren(
@@ -171,13 +188,14 @@
 
     const mine = myTrees();
     render(
-      h('section', { class: 'hero' },
-        h('h1', null, 'Ёлка желаний'),
-        h('p', { class: 'lead' }, 'Друзья вешают игрушки с пожеланиями, а прочитать их можно только в новогоднюю ночь.')),
-      h('div', { class: 'tree-wrap' }, treeSvg([
-        { id: 'a', type: 'olivier', slot: 3 }, { id: 'b', type: 'mandarin', slot: 7 }, { id: 'c', type: 'cat', slot: 12 },
-        { id: 'd', type: 'ball', slot: 1 }, { id: 'e', type: 'pelmen', slot: 20 }, { id: 'f', type: 'sock', slot: 15 },
-      ])),
+      banner({
+        title: ['Ёлка', h('br'), 'желаний'],
+        text: 'Друзья вешают игрушки с пожеланиями.',
+        gold: 'Читать — только в новогоднюю ночь!',
+        button: scrollBtn('🎄 Нарядить ёлку', form),
+        toys: ['olivier', 'mandarin', 'cat', 'ball', 'pelmen', 'sock', 'snowman', 'herring', 'remote', 'mandarin', 'ball', 'cat', 'olivier', 'sock']
+          .map((type, i) => ({ id: 'd' + i, type, slot: [16, 14, 23, 9, 25, 17, 20, 12, 15, 32, 36, 18, 3, 13][i] })),
+      }),
       h('p', { class: 'lead small center' }, 'Подглядывать нельзя. Мы проверяли — даже кот не смог.'),
       form,
       h('ol', { class: 'card steps' },
@@ -232,13 +250,13 @@
     const full = tree.toys.length >= tree.max;
 
     render(
-      h('section', { class: 'hero' },
-        h('p', { class: 'kicker' }, 'Вас позвали наряжать ёлку'),
-        h('h1', null, `Ёлка: ${tree.name}`),
-        h('p', { class: 'lead' }, tree.toys.length
-          ? `Уже висит ${toysWord(tree.toys.length)}. Пожелания спрятаны до полуночи на 1 января.`
-          : 'Пока ни одной игрушки. Станьте первым — это почётно!')),
-      h('div', { class: 'tree-wrap' }, treeSvg(tree.toys)),
+      banner({
+        title: ['Ёлка', h('br'), tree.name],
+        text: tree.toys.length ? `Уже висит ${toysWord(tree.toys.length)}.` : 'Пока ни одной игрушки — станьте первым!',
+        gold: 'Читать — только в новогоднюю ночь!',
+        button: full ? null : scrollBtn('🎄 Повесь игрушку', () => document.querySelector('.toy-form')),
+        toys: tree.toys,
+      }),
       full
         ? h('div', { class: 'card' }, h('p', null, 'Ёлка полностью наряжена — веток не осталось! Можно сделать свою.'), h('a', { class: 'btn btn-big', href: BASE + '/' }, 'Хочу свою ёлку'))
         : toyForm(tree),
@@ -268,7 +286,7 @@
     const status = h('p', { class: 'form-status', role: 'status' });
     const btn = h('button', { class: 'btn btn-big', type: 'submit' }, 'Повесить на ёлку');
 
-    return h('form', { class: 'card', novalidate: true, onsubmit: async (e) => {
+    return h('form', { class: 'card toy-form', novalidate: true, onsubmit: async (e) => {
       e.preventDefault();
       status.textContent = '';
       if (!chosen) { status.textContent = 'Сначала выберите игрушку. Оливье, например.'; return; }
@@ -296,13 +314,15 @@
     let toys = tree.toys;
     try { toys = (await api('GET', `${BASE}/api/trees/${tree.id}`)).toys; } catch { if (newToy) toys = [...toys, newToy]; }
     render(
-      h('section', { class: 'hero' },
-        h('h1', null, 'Игрушка висит! ✨'),
-        h('p', { class: 'lead' }, `${tree.name} прочитает ваше пожелание в новогоднюю ночь. До тех пор — тссс, это секрет.`)),
+      banner({
+        title: ['Игрушка', h('br'), 'висит! ✨'],
+        text: `${tree.name} прочитает ваше пожелание в новогоднюю ночь.`,
+        gold: 'До тех пор — тссс!',
+        toys, treeOpts: { highlight: newToy && newToy.id },
+      }),
       h('div', { class: 'cta' },
         h('a', { class: 'btn btn-huge', href: BASE + '/' }, 'Хочу свою ёлку'),
         h('p', { class: 'hint' }, 'Это бесплатно и займёт 10 секунд. Быстрее, чем найти пульт.')),
-      h('div', { class: 'tree-wrap' }, treeSvg(toys, { highlight: newToy && newToy.id })),
     );
   }
 
@@ -363,15 +383,18 @@
     }));
 
     render(
+      banner({
+        title: ['Ёлка', h('br'), tree.name],
+        text: `На ёлке ${toysWord(tree.toys.length)}.`,
+        gold: tree.opened ? 'С Новым годом! Нажмите на игрушку 🎆' : 'Читать — только в новогоднюю ночь!',
+        toys: tree.toys, treeOpts: { onToy: showWish },
+      }),
       h('section', { class: 'hero' },
-        h('p', { class: 'kicker' }, 'Ваша ёлка'),
-        h('h1', null, tree.name),
         tree.opened
           ? h('p', { class: 'lead' }, `С Новым годом! 🎆 На ёлке ${toysWord(tree.toys.length)}. Нажмите на игрушку, чтобы прочитать пожелание.`)
           : h('div', null,
-            h('p', { class: 'lead' }, `На ёлке ${toysWord(tree.toys.length)}. Пожелания откроются ${formatOpen(tree.openAt, tree.tz)} (${tree.tz}).`),
+            h('p', { class: 'lead' }, `Пожелания откроются ${formatOpen(tree.openAt, tree.tz)} (${tree.tz}).`),
             countdown)),
-      h('div', { class: 'tree-wrap' }, treeSvg(tree.toys, { onToy: showWish })),
       h('div', { class: 'card link-card' },
         h('h2', null, '🎁 Позвать ещё друзей'),
         h('input', { class: 'link', readonly: true, value: friendUrl, onfocus: (e) => e.target.select() }),
