@@ -13,7 +13,8 @@ const { isValidTz, computeOpenAt } = require('./lib/time');
 const CONFIG = {
   port: Number(process.env.PORT || 3000),
   host: process.env.HOST || '127.0.0.1',
-  publicUrl: (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+  publicUrl: (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/+$/, ''), // вместе с BASE_PATH, если он есть
+  basePath: (process.env.BASE_PATH || '').replace(/\/+$/, ''), // например /elka — если сайт живёт не в корне домена
   dbPath: process.env.DB_PATH || path.join(__dirname, 'data', 'elka.db'),
   backupDir: process.env.BACKUP_DIR || path.join(__dirname, 'backups'),
   backupKeep: Number(process.env.BACKUP_KEEP || 14),
@@ -26,6 +27,7 @@ const MAX_TOYS = 50;
 const TOY_TYPES = ['olivier', 'mandarin', 'cat', 'ball', 'sock', 'pelmen', 'snowman', 'herring', 'remote'];
 const LIMITS = { treeName: 40, author: 40, wish: 200 };
 const PUBLIC_DIR = path.join(__dirname, 'public');
+if (CONFIG.basePath && !/^(\/[a-z0-9-]+)+$/.test(CONFIG.basePath)) throw new Error('BASE_PATH: только вида /elka');
 const ID_RE = /^[A-Za-z0-9_-]{8,16}$/;
 
 // ---------- Часы (с возможностью «перемотать» для проверки) ----------
@@ -173,6 +175,7 @@ function renderPage(res, { title, description, url, noindex = false, status = 20
     .replaceAll('{{DESCRIPTION}}', escapeHtml(description))
     .replaceAll('{{URL}}', escapeHtml(url))
     .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og.jpg'))
+    .replaceAll('{{BASE}}', CONFIG.basePath)
     .replaceAll('{{ROBOTS}}', noindex ? 'noindex, nofollow' : 'index, follow');
   send(res, status, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
 }
@@ -293,7 +296,13 @@ async function handleApi(req, res, pathname) {
 // ---------- Главный обработчик ----------
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
-  const p = url.pathname;
+  let p = url.pathname;
+  const B = CONFIG.basePath;
+  if (B) {
+    if (p === B) return send(res, 301, '', { Location: B + '/' });
+    if (!p.startsWith(B + '/')) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain; charset=utf-8' });
+    p = p.slice(B.length);
+  }
   try {
     if (p.startsWith('/api/')) return await handleApi(req, res, p);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');

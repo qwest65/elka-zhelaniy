@@ -10,7 +10,8 @@ services:
     container_name: elka
     restart: unless-stopped
     environment:
-      PUBLIC_URL: https://ДОМЕН   # ← вписать домен ёлки
+      PUBLIC_URL: https://ДОМЕН   # ← вписать домен ёлки (с /elka на конце, если BASE_PATH задан)
+      # BASE_PATH: /elka          # ← раскомментировать, если ёлка живёт в подразделе чужого домена
       TZ: Europe/Moscow
     volumes:
       - /srv/elka/data:/app/data

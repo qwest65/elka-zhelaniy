@@ -7,6 +7,7 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <meta name="robots" content="{{ROBOTS}}">
   <meta name="theme-color" content="#0b1736">
+  <meta name="elka-base" content="{{BASE}}">
 
   <!-- Превью ссылки для Telegram, WhatsApp, VK и других -->
   <meta property="og:type" content="website">
@@ -24,17 +25,17 @@
   <meta name="twitter:description" content="{{DESCRIPTION}}">
   <meta name="twitter:image" content="{{IMAGE}}">
 
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/img/icon-180.png">
-  <link rel="stylesheet" href="/css/style.css">
-  <script src="/js/toys.js" defer></script>
-  <script src="/js/app.js" defer></script>
+  <link rel="icon" href="{{BASE}}/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{BASE}}/img/icon-180.png">
+  <link rel="stylesheet" href="{{BASE}}/css/style.css">
+  <script src="{{BASE}}/js/toys.js" defer></script>
+  <script src="{{BASE}}/js/app.js" defer></script>
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
   <div class="page">
     <header class="top">
-      <a href="/" class="logo"><span class="logo-tree" aria-hidden="true">🎄</span> Ёлка желаний</a>
+      <a href="{{BASE}}/" class="logo"><span class="logo-tree" aria-hidden="true">🎄</span> Ёлка желаний</a>
     </header>
     <main id="app" aria-live="polite">
       <p class="loading">Распутываем гирлянду…</p>

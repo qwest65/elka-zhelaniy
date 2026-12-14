@@ -6,6 +6,8 @@
   const TOY = Object.fromEntries(TOYS.map((t) => [t.id, t]));
   const SVGNS = 'http://www.w3.org/2000/svg';
   const WISH_MAX = 200;
+  // Если сайт живёт не в корне домена (например, /elka), сервер подставит сюда этот путь.
+  const BASE = (document.querySelector('meta[name="elka-base"]') || {}).content || '';
 
   // ---------- Помощники для создания элементов ----------
   // Важно: тексты от пользователей вставляем только как текст (textContent),
@@ -101,7 +103,7 @@
   }
 
   function errorBox(message) {
-    return h('div', { class: 'card error' }, h('p', null, message), h('a', { href: '/', class: 'btn' }, 'На главную'));
+    return h('div', { class: 'card error' }, h('p', null, message), h('a', { href: BASE + '/', class: 'btn' }, 'На главную'));
   }
 
   // ---------- «Мои ёлки» хранятся только на этом устройстве ----------
@@ -231,7 +233,7 @@
       btn.disabled = true; btn.textContent = 'Сажаем ёлочку…';
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const data = await api('POST', '/api/trees', { name, tz, website: trap.value });
+        const data = await api('POST', BASE + '/api/trees', { name, tz, website: trap.value });
         rememberTree({ id: data.id, key: data.ownerKey, name });
         viewCreated({ id: data.id, key: data.ownerKey, name });
       } catch (err) {
@@ -260,7 +262,7 @@
         h('li', null, h('b', null, 'В полночь на 1 января'), ' пожелания открываются. Раньше — никак, даже по большому блату.')),
       mine.length ? h('div', { class: 'card' },
         h('h2', null, 'Мои ёлки на этом устройстве'),
-        h('ul', { class: 'my-list' }, mine.map((t) => h('li', null, h('a', { href: `/my/${t.id}#${t.key}` }, `🎄 ${t.name}`))))) : null,
+        h('ul', { class: 'my-list' }, mine.map((t) => h('li', null, h('a', { href: `${BASE}/my/${t.id}#${t.key}` }, `🎄 ${t.name}`))))) : null,
     );
   }
 
@@ -268,9 +270,9 @@
   //  Ёлка создана: две ссылки
   // =====================================================================
   function viewCreated({ id, key, name }) {
-    const friendUrl = `${location.origin}/t/${id}`;
-    const ownerUrl = `${location.origin}/my/${id}#${key}`;
-    history.replaceState(null, '', `/my/${id}#${key}`);
+    const friendUrl = `${location.origin}${BASE}/t/${id}`;
+    const ownerUrl = `${location.origin}${BASE}/my/${id}#${key}`;
+    history.replaceState(null, '', `${BASE}/my/${id}#${key}`);
 
     const friendCopy = h('button', { class: 'btn', type: 'button', onclick: (e) => copy(friendUrl, e.currentTarget) }, 'Скопировать');
     const ownerCopy = h('button', { class: 'btn btn-ghost', type: 'button', onclick: (e) => copy(ownerUrl, e.currentTarget) }, 'Скопировать');
@@ -292,7 +294,7 @@
         h('p', null, 'По ней вы увидите, кто что повесил, а в новогоднюю ночь — прочитаете пожелания. Никому её не показывайте и сохраните в заметки: потеряется — как второй носок, навсегда.'),
         h('input', { class: 'link', readonly: true, value: ownerUrl, onfocus: (e) => e.target.select() }),
         h('div', { class: 'row' }, ownerCopy)),
-      h('a', { class: 'btn btn-big', href: `/my/${id}#${key}`, onclick: (e) => { e.preventDefault(); viewOwner(id, key); } }, 'Посмотреть на мою ёлку'),
+      h('a', { class: 'btn btn-big', href: `${BASE}/my/${id}#${key}`, onclick: (e) => { e.preventDefault(); viewOwner(id, key); } }, 'Посмотреть на мою ёлку'),
     );
   }
 
@@ -301,7 +303,7 @@
   // =====================================================================
   async function viewFriend(id) {
     let tree;
-    try { tree = await api('GET', `/api/trees/${id}`); } catch (err) { return render(errorBox(err.message)); }
+    try { tree = await api('GET', `${BASE}/api/trees/${id}`); } catch (err) { return render(errorBox(err.message)); }
     document.title = `Ёлка желаний: ${tree.name} 🎄`;
     const full = tree.toys.length >= tree.max;
 
@@ -314,7 +316,7 @@
           : 'Пока ни одной игрушки. Станьте первым — это почётно!')),
       h('div', { class: 'tree-wrap' }, treeSvg(tree.toys)),
       full
-        ? h('div', { class: 'card' }, h('p', null, 'Ёлка полностью наряжена — веток не осталось! Можно сделать свою.'), h('a', { class: 'btn btn-big', href: '/' }, 'Хочу свою ёлку'))
+        ? h('div', { class: 'card' }, h('p', null, 'Ёлка полностью наряжена — веток не осталось! Можно сделать свою.'), h('a', { class: 'btn btn-big', href: BASE + '/' }, 'Хочу свою ёлку'))
         : toyForm(tree),
     );
   }
@@ -350,7 +352,7 @@
       if (!wish.value.trim()) { status.textContent = 'А пожелание? Хоть одно тёплое слово!'; wish.focus(); return; }
       btn.disabled = true; btn.textContent = 'Вешаем аккуратно…';
       try {
-        const res = await api('POST', `/api/trees/${tree.id}/toys`, {
+        const res = await api('POST', `${BASE}/api/trees/${tree.id}/toys`, {
           type: chosen, author: author.value, wish: wish.value, website: trap.value, elapsed: Date.now() - openedAt,
         });
         viewThanks(tree, res.toy);
@@ -368,13 +370,13 @@
 
   async function viewThanks(tree, newToy) {
     let toys = tree.toys;
-    try { toys = (await api('GET', `/api/trees/${tree.id}`)).toys; } catch { if (newToy) toys = [...toys, newToy]; }
+    try { toys = (await api('GET', `${BASE}/api/trees/${tree.id}`)).toys; } catch { if (newToy) toys = [...toys, newToy]; }
     render(
       h('section', { class: 'hero' },
         h('h1', null, 'Игрушка висит! ✨'),
         h('p', { class: 'lead' }, `${tree.name} прочитает ваше пожелание в новогоднюю ночь. До тех пор — тссс, это секрет.`)),
       h('div', { class: 'cta' },
-        h('a', { class: 'btn btn-huge', href: '/' }, 'Хочу свою ёлку'),
+        h('a', { class: 'btn btn-huge', href: BASE + '/' }, 'Хочу свою ёлку'),
         h('p', { class: 'hint' }, 'Это бесплатно и займёт 10 секунд. Быстрее, чем найти пульт.')),
       h('div', { class: 'tree-wrap' }, treeSvg(toys, { highlight: newToy && newToy.id })),
     );
@@ -388,13 +390,13 @@
     clearInterval(ownerTimer);
     if (!key) return render(errorBox('В ссылке нет секретного ключа. Откройте ссылку хозяина целиком — вместе с частью после «#».'));
     let tree;
-    try { tree = await api('GET', `/api/trees/${id}/owner`, null, key); } catch (err) { return render(errorBox(err.message)); }
+    try { tree = await api('GET', `${BASE}/api/trees/${id}/owner`, null, key); } catch (err) { return render(errorBox(err.message)); }
     rememberTree({ id, key, name: tree.name });
     document.title = `Моя ёлка: ${tree.name} 🎄`;
 
     const skew = tree.now - Date.now(); // разница между часами сервера и телефона
     const serverNow = () => Date.now() + skew;
-    const friendUrl = `${location.origin}/t/${id}`;
+    const friendUrl = `${location.origin}${BASE}/t/${id}`;
 
     const showWish = (toy) => {
       const t = TOY[toy.type] || TOY.ball;
@@ -410,7 +412,7 @@
     const removeToy = async (toy, li) => {
       if (!confirm(`Снять игрушку «${(TOY[toy.type] || TOY.ball).title}» от ${toy.author}? Вернуть не получится.`)) return;
       try {
-        await api('DELETE', `/api/trees/${id}/toys/${toy.id}`, null, key);
+        await api('DELETE', `${BASE}/api/trees/${id}/toys/${toy.id}`, null, key);
         li.remove();
         viewOwner(id, key);
       } catch (err) { alert(err.message); }
@@ -460,7 +462,7 @@
         h('p', null, 'Ёлка и все пожелания исчезнут навсегда. Даже Дед Мороз не восстановит.'),
         h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => {
           if (!confirm('Точно удалить ёлку со всеми игрушками?')) return;
-          try { await api('DELETE', `/api/trees/${id}`, null, key); forgetTree(id); location.href = '/'; } catch (err) { alert(err.message); }
+          try { await api('DELETE', `${BASE}/api/trees/${id}`, null, key); forgetTree(id); location.href = BASE + '/'; } catch (err) { alert(err.message); }
         } }, 'Удалить навсегда')),
     );
     if (!tree.opened) { tick(); ownerTimer = setInterval(tick, 1000); }
@@ -501,7 +503,8 @@
 
   // ---------- Маршруты ----------
   function route() {
-    const p = location.pathname;
+    let p = location.pathname;
+    if (BASE && p.startsWith(BASE)) p = p.slice(BASE.length) || '/';
     let m = p.match(/^\/t\/([A-Za-z0-9_-]{8,16})\/?$/);
     if (m) return viewFriend(m[1]);
     m = p.match(/^\/my\/([A-Za-z0-9_-]{8,16})\/?$/);
