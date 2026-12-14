@@ -1,0 +1,34 @@
+#!/bin/sh
+# Забирает свежую версию «Ёлки желаний» из ветки main репозитория qwest65/elka-zhelaniy
+# и пересобирает контейнер, только если код изменился. Запускается cron раз в 2 минуты;
+# если GitHub недоступен — ёлка работает как была. База лежит вне папки с кодом (/srv/elka/data).
+# Журнал: journalctl -t elka-update -n 20
+set -eu
+REPO="https://github.com/qwest65/elka-zhelaniy.git"
+BRANCH="main"
+DIR="/srv/elka/app"
+log() { logger -t elka-update "$*"; echo "$*"; }
+
+# Не запускаться второй раз, пока идёт сборка
+exec 9>/run/elka-update.lock
+flock -n 9 || exit 0
+
+if [ ! -d "$DIR/.git" ]; then
+	git clone --quiet --depth 1 --branch "$BRANCH" "$REPO" "$DIR"
+	log "Код скачан: $(git -C "$DIR" log -1 --format=%s)"
+else
+	git -C "$DIR" fetch --quiet --depth 1 origin "$BRANCH"
+	[ "$(git -C "$DIR" rev-parse HEAD)" = "$(git -C "$DIR" rev-parse FETCH_HEAD)" ] && exit 0
+	git -C "$DIR" reset --quiet --hard FETCH_HEAD
+	git -C "$DIR" clean --quiet -fdx
+	log "Код обновлён: $(git -C "$DIR" log -1 --format=%s)"
+fi
+
+cd "$DIR"
+if docker compose up -d --build --quiet-pull >/tmp/elka-update.log 2>&1; then
+	log "Контейнер пересобран и запущен"
+	docker image prune -f >/dev/null 2>&1 || true
+else
+	log "ОШИБКА сборки, подробности: /tmp/elka-update.log"
+	exit 1
+fi

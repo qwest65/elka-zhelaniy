@@ -1,0 +1,23 @@
+# «Ёлка желаний» на сервере h2nexus.
+# Код:   /srv/elka/app      (git, обновляет /usr/local/bin/elka-update)
+# База:  /srv/elka/data     (вне git — обновления её не трогают)
+# Копии: /srv/elka/backups  (раз в сутки, 14 последних)
+# В панели NPM: http://elka:3000
+services:
+  elka:
+    build: .
+    image: elka:latest
+    container_name: elka
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://ДОМЕН   # ← вписать домен ёлки
+      TZ: Europe/Moscow
+    volumes:
+      - /srv/elka/data:/app/data
+      - /srv/elka/backups:/app/backups
+    networks: [npm]
+
+networks:
+  npm:
+    external: true
+    name: npm_default   # та же сеть, что у npm и static-sites
