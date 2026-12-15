@@ -535,24 +535,12 @@
   }
 
   // =====================================================================
-  //  Статистика (только для владельца сайта, по секретному ключу)
+  //  Статистика: открыта всем, только общие цифры
   // =====================================================================
   async function viewStats() {
     document.title = 'Статистика 🎄';
-    const SKEY = 'elka:stats';
-    let key = decodeURIComponent(location.hash.slice(1));
-    if (key) { try { localStorage.setItem(SKEY, key); } catch {} history.replaceState(null, '', BASE + '/stats'); }
-    else { try { key = localStorage.getItem(SKEY) || ''; } catch {} }
-    if (!key) return render(errorBox('Откройте ссылку статистики целиком — вместе с ключом после «#».'));
     let d;
-    try {
-      const res = await fetch(BASE + '/api/stats', { headers: { 'X-Stats-Key': key } });
-      d = await res.json();
-      if (!res.ok) throw new Error(d.error || 'Ошибка');
-    } catch (err) {
-      try { localStorage.removeItem(SKEY); } catch {}
-      return render(errorBox(err.message));
-    }
+    try { d = await api('GET', BASE + '/api/stats'); } catch (err) { return render(errorBox(err.message)); }
     const day = (k) => (d.days[d.today] || {})[k] || 0;
     const tile = (num, label) => h('div', { class: 'stat-tile' }, h('b', null, String(num)), h('span', null, label));
     const COLS = [['visitors', '👤'], ['tree_created', '🎄'], ['toy_added', '🎁'], ['view_friend', '🔗'], ['view_home_from_thanks', '✨']];

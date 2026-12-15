@@ -21,7 +21,6 @@ const CONFIG = {
   trustProxy: process.env.TRUST_PROXY === '1', // включить, когда стоит за Caddy
   fakeNow: process.env.FAKE_NOW || '',         // для проверки: «представим, что сейчас…»
   deleteAfterDays: Number(process.env.DELETE_AFTER_DAYS || 60),
-  statsKey: process.env.STATS_KEY || '',       // ключ к странице статистики (если пусто — создаётся сам)
   statsTz: process.env.STATS_TZ || 'Asia/Yekaterinburg', // по какому времени считать «сегодня»
 };
 
@@ -98,6 +97,7 @@ function prepare() {
 // ---------- Статистика (свой простой счётчик) ----------
 // Считаем только количество: сколько раз открыли страницу, создали ёлку, повесили игрушку.
 // Ничего о людях не храним. Роботы мессенджеров (превью ссылок) не считаются.
+// Страница /stats открыта всем: там только общие цифры, без имён, ёлок и пожеланий.
 const BOT_RE = /bot|crawl|spider|preview|slurp|facebookexternalhit|vkshare|whatsapp|telegram|discord|slack|curl|wget|python|headless|lighthouse|okhttp|go-http|yandex|google|bing/i;
 const isBot = (req) => BOT_RE.test(String(req.headers['user-agent'] || '')) || !req.headers['user-agent'];
 function statDay(ms = clock()) {
@@ -116,22 +116,6 @@ function track(key, req) {
       if (!seen.has(who)) { seen.add(who); q.statInc.run(day, 'visitors'); }
     }
   } catch (err) { console.error('Статистика:', err.message); }
-}
-function statsKey() {
-  if (CONFIG.statsKey) return CONFIG.statsKey;
-  if (CONFIG.dbPath === ':memory:') return (CONFIG.statsKey = randomId(18));
-  const file = path.join(path.dirname(CONFIG.dbPath), 'stats-key.txt');
-  try { CONFIG.statsKey = fs.readFileSync(file, 'utf8').trim(); } catch {}
-  if (!CONFIG.statsKey) {
-    CONFIG.statsKey = randomId(18);
-    try { fs.writeFileSync(file, CONFIG.statsKey + '\n', { mode: 0o600 }); } catch (err) { console.error('Не удалось сохранить ключ статистики:', err.message); }
-  }
-  return CONFIG.statsKey;
-}
-function statsOk(key) {
-  const real = statsKey();
-  if (typeof key !== 'string' || key.length !== real.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(key), Buffer.from(real));
 }
 
 // ---------- Мелкие помощники ----------
@@ -291,7 +275,6 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/stats' && req.method === 'GET') {
     if (!allow('stats:' + clientKey(req), 20, 60_000)) return fail(res, 429, 'Слишком часто. Подождите минутку.');
-    if (!statsOk(req.headers['x-stats-key'])) return fail(res, 403, 'Неверный ключ статистики.');
     const from = statDay(clock() - 29 * 86400_000);
     const days = {};
     for (const r of q.statDays.all(from)) (days[r.day] ||= {})[r.key] = r.n;
@@ -462,10 +445,7 @@ function main() {
     if (CONFIG.fakeNow) console.log(`⏰ Часы «перемотаны»: сейчас ${new Date(clock()).toISOString()}`);
     dailyChores();
     setInterval(dailyChores, 24 * 3600_000).unref();
-    if (CONFIG.dbPath !== ':memory:' && !process.env.STATS_KEY) {
-      statsKey();
-      console.log('📊 Ключ статистики лежит в файле:', path.join(path.dirname(CONFIG.dbPath), 'stats-key.txt'));
-    }
+
   });
   const stop = () => { try { db.close(); } catch {} process.exit(0); };
   process.on('SIGINT', stop);
