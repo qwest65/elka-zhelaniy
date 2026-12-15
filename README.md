@@ -75,7 +75,7 @@
 | `public/js/tree.js` | Рисует ёлку с огоньками и игрушками |
 | `public/js/toys.js` | Рисунки игрушек |
 | `public/css/style.css` | Оформление |
-| `public/img/` | Картинки: главная (`hero.jpg`), превью для соцсетей (`og-6.jpg`), фон ёлки |
+| `public/img/` | Картинки: главная (`hero.jpg`), квадратное превью для мессенджеров (`og-sq.jpg`), фон ёлки |
 | `scripts/elka-update` | Автообновление на сервере |
 | `test/elka.test.js` | Автотесты |
 | `Dockerfile`, `docker-compose.yml` | Как собрать и запустить контейнер |

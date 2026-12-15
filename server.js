@@ -219,7 +219,7 @@ function renderPage(res, { title, description, url, noindex = false, status = 20
     .replaceAll('{{TITLE}}', escapeHtml(title))
     .replaceAll('{{DESCRIPTION}}', escapeHtml(description))
     .replaceAll('{{URL}}', escapeHtml(url))
-    .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og-6.jpg'))
+    .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og-sq.jpg'))
     .replaceAll('{{BASE}}', CONFIG.basePath)
     .replaceAll('{{V}}', ASSET_V)
     .replaceAll('{{ROBOTS}}', noindex ? 'noindex, nofollow' : 'index, follow');

@@ -98,6 +98,13 @@
     return (d ? `${d} ${plural(d, ['день', 'дня', 'дней'])} ` : '') + `${hh}:${mm}:${ss}`;
   }
 
+  // Сообщение для друзей: уходит вместе со ссылкой, чтобы было понятно, что это и зачем
+  function inviteText(url) {
+    return 'Новогодняя ёлка желаний 🎄\nДелимся пожеланиями, наряжая ёлки друг другу. Пожелания откроются в полночь ✨\n' + url;
+  }
+  const shareInvite = (url) => navigator.share({ text: inviteText(url) }).catch(() => {});
+  const invitePreview = (url) => h('textarea', { class: 'link invite-msg', readonly: true, rows: 6, onfocus: (e) => e.target.select() }, inviteText(url));
+
   async function copy(text, btn) {
     try {
       await navigator.clipboard.writeText(text);
@@ -252,15 +259,15 @@
     const ownerCopy = h('button', { class: navigator.share ? 'btn btn-ghost' : 'btn', type: 'button', onclick: async (e) => { await copy(ownerUrl, e.currentTarget); unlock(); } }, 'Скопировать');
 
     const share = navigator.share
-      ? h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => navigator.share({ title: `Ёлка желаний: ${name}`, text: 'Повесь мне игрушку с пожеланием! 🎄', url: friendUrl }).catch(() => {}) }, '📤 Отправить друзьям')
+      ? h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => shareInvite(friendUrl) }, '📤 Отправить друзьям')
       : null;
-    const friendCopy = h('button', { class: navigator.share ? 'btn btn-ghost' : 'btn', type: 'button', disabled: true, onclick: (e) => copy(friendUrl, e.currentTarget) }, 'Скопировать ссылку');
+    const friendCopy = h('button', { class: navigator.share ? 'btn btn-ghost' : 'btn', type: 'button', disabled: true, onclick: (e) => copy(inviteText(friendUrl), e.currentTarget) }, 'Скопировать');
     friendsCard.append(
       h('h2', null, 'Шаг 3. Позовите друзей 🎁'),
       h('p', { class: 'lock-hint' }, 'Сначала сохраните ключ выше ☝️'),
-      h('p', null, 'Отправьте эту ссылку в чат или друзьям. По ней они повесят на вашу ёлку игрушки с пожеланиями.'),
-      h('div', { class: 'row' }, share, friendCopy),
-      h('input', { class: 'link', readonly: true, value: friendUrl, onfocus: (e) => e.target.select() }));
+      h('p', null, 'Отправьте друзьям это сообщение со ссылкой. По ней они повесят на вашу ёлку игрушки с пожеланиями.'),
+      invitePreview(friendUrl),
+      h('div', { class: 'row' }, share, friendCopy));
 
     render(
       h('section', { class: 'hero' },
@@ -475,10 +482,11 @@
             countdown)),
       h('div', { class: 'card link-card' },
         h('h2', null, '🎁 Позвать ещё друзей'),
-        h('input', { class: 'link', readonly: true, value: friendUrl, onfocus: (e) => e.target.select() }),
+        h('p', { class: 'hint' }, 'Отправьте друзьям это сообщение со ссылкой:'),
+        invitePreview(friendUrl),
         h('div', { class: 'row' },
-          h('button', { class: 'btn', type: 'button', onclick: (e) => copy(friendUrl, e.currentTarget) }, 'Скопировать'),
-          navigator.share ? h('button', { class: 'btn', type: 'button', onclick: () => navigator.share({ title: `Ёлка желаний: ${tree.name}`, text: 'Повесь мне игрушку с пожеланием! 🎄', url: friendUrl }).catch(() => {}) }, 'Отправить') : null)),
+          navigator.share ? h('button', { class: 'btn', type: 'button', onclick: () => shareInvite(friendUrl) }, '📤 Отправить') : null,
+          h('button', { class: navigator.share ? 'btn btn-ghost' : 'btn', type: 'button', onclick: (e) => copy(inviteText(friendUrl), e.currentTarget) }, 'Скопировать'))),
       h('div', { class: 'card' },
         h('h2', null, tree.toys.length ? 'Кто что повесил' : 'Пока пусто'),
         tree.toys.length && !tree.opened ? h('p', { class: 'hint' }, 'Повесил незнакомец или в имени грубость? Такую игрушку можно убрать корзинкой 🗑.') : null,
