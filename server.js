@@ -21,6 +21,8 @@ const CONFIG = {
   trustProxy: process.env.TRUST_PROXY === '1', // включить, когда стоит за Caddy
   fakeNow: process.env.FAKE_NOW || '',         // для проверки: «представим, что сейчас…»
   deleteAfterDays: Number(process.env.DELETE_AFTER_DAYS || 60),
+  statsKey: process.env.STATS_KEY || '',       // ключ к странице статистики (если пусто — создаётся сам)
+  statsTz: process.env.STATS_TZ || 'Asia/Yekaterinburg', // по какому времени считать «сегодня»
 };
 
 const MAX_TOYS = 50;
@@ -64,6 +66,13 @@ function openDb(file) {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS toys_by_tree ON toys(tree_id);
+    -- Статистика: только счётчики по дням, без IP, имён и cookie
+    CREATE TABLE IF NOT EXISTS stats (
+      day TEXT NOT NULL,
+      key TEXT NOT NULL,
+      n   INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, key)
+    );
   `);
 }
 
@@ -78,6 +87,51 @@ function prepare() {
   q.insertToy = db.prepare('INSERT INTO toys (id,tree_id,type,author,wish,slot,created_at) VALUES (?,?,?,?,?,?,?)');
   q.deleteToy = db.prepare('DELETE FROM toys WHERE id = ? AND tree_id = ?');
   q.cleanup = db.prepare('DELETE FROM trees WHERE open_at < ?');
+  q.statInc = db.prepare('INSERT INTO stats (day, key, n) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1');
+  q.statDays = db.prepare('SELECT day, key, n FROM stats WHERE day >= ? ORDER BY day');
+  q.statTotals = db.prepare('SELECT key, SUM(n) AS n FROM stats GROUP BY key');
+  q.countTrees = db.prepare('SELECT COUNT(*) AS n FROM trees');
+  q.countToys = db.prepare('SELECT COUNT(*) AS n FROM toys');
+  q.countTreesWithToys = db.prepare('SELECT COUNT(DISTINCT tree_id) AS n FROM toys');
+}
+
+// ---------- Статистика (свой простой счётчик) ----------
+// Считаем только количество: сколько раз открыли страницу, создали ёлку, повесили игрушку.
+// Ничего о людях не храним. Роботы мессенджеров (превью ссылок) не считаются.
+const BOT_RE = /bot|crawl|spider|preview|slurp|facebookexternalhit|vkshare|whatsapp|telegram|discord|slack|curl|wget|python|headless|lighthouse|okhttp|go-http|yandex|google|bing/i;
+const isBot = (req) => BOT_RE.test(String(req.headers['user-agent'] || '')) || !req.headers['user-agent'];
+function statDay(ms = clock()) {
+  try { return new Intl.DateTimeFormat('sv-SE', { timeZone: CONFIG.statsTz }).format(ms); } catch { return new Date(ms).toISOString().slice(0, 10); }
+}
+let seenDay = '';
+let seen = new Set(); // кто уже был сегодня (хэш с солью, живёт только в памяти до полуночи)
+function track(key, req) {
+  try {
+    if (req && isBot(req)) return;
+    const day = statDay();
+    q.statInc.run(day, key);
+    if (req) {
+      if (day !== seenDay) { seenDay = day; seen = new Set(); }
+      const who = clientKey(req) + sha256(String(req.headers['user-agent'] || '')).slice(0, 8);
+      if (!seen.has(who)) { seen.add(who); q.statInc.run(day, 'visitors'); }
+    }
+  } catch (err) { console.error('Статистика:', err.message); }
+}
+function statsKey() {
+  if (CONFIG.statsKey) return CONFIG.statsKey;
+  if (CONFIG.dbPath === ':memory:') return (CONFIG.statsKey = randomId(18));
+  const file = path.join(path.dirname(CONFIG.dbPath), 'stats-key.txt');
+  try { CONFIG.statsKey = fs.readFileSync(file, 'utf8').trim(); } catch {}
+  if (!CONFIG.statsKey) {
+    CONFIG.statsKey = randomId(18);
+    try { fs.writeFileSync(file, CONFIG.statsKey + '\n', { mode: 0o600 }); } catch (err) { console.error('Не удалось сохранить ключ статистики:', err.message); }
+  }
+  return CONFIG.statsKey;
+}
+function statsOk(key) {
+  const real = statsKey();
+  if (typeof key !== 'string' || key.length !== real.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(key), Buffer.from(real));
 }
 
 // ---------- Мелкие помощники ----------
@@ -231,7 +285,22 @@ async function handleApi(req, res, pathname) {
     const ownerKey = randomId(24);
     const now = clock();
     q.insertTree.run(id, name, sha256(ownerKey), tz, computeOpenAt(now, tz), now);
+    track('tree_created');
     return json(res, 201, { id, ownerKey });
+  }
+
+  if (pathname === '/api/stats' && req.method === 'GET') {
+    if (!allow('stats:' + clientKey(req), 20, 60_000)) return fail(res, 429, 'Слишком часто. Подождите минутку.');
+    if (!statsOk(req.headers['x-stats-key'])) return fail(res, 403, 'Неверный ключ статистики.');
+    const from = statDay(clock() - 29 * 86400_000);
+    const days = {};
+    for (const r of q.statDays.all(from)) (days[r.day] ||= {})[r.key] = r.n;
+    const totals = {};
+    for (const r of q.statTotals.all()) totals[r.key] = r.n;
+    return json(res, 200, {
+      today: statDay(), tz: CONFIG.statsTz, days, totals,
+      now: { trees: q.countTrees.get().n, toys: q.countToys.get().n, treesWithToys: q.countTreesWithToys.get().n },
+    });
   }
 
   const m = pathname.match(/^\/api\/trees\/([^/]+)(\/owner|\/toys(?:\/([^/]+))?)?$/);
@@ -286,6 +355,7 @@ async function handleApi(req, res, pathname) {
     let slot = 0; while (used.has(slot)) slot += 1;
     const id = randomId(9);
     q.insertToy.run(id, tree.id, body.type, author, wish, slot, clock());
+    track('toy_added');
     return json(res, 201, { ok: true, toy: { id, type: body.type, slot } });
   }
 
@@ -313,12 +383,19 @@ async function handle(req, res) {
     if (p.startsWith('/api/')) return await handleApi(req, res, p);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
 
-    if (p === '/' ) return renderPage(res, { ...DEFAULT_META, url: CONFIG.publicUrl + '/' });
+    if (p === '/') {
+      track(url.searchParams.get('from') === 'thanks' ? 'view_home_from_thanks' : 'view_home', req);
+      return renderPage(res, { ...DEFAULT_META, url: CONFIG.publicUrl + '/' });
+    }
+    if (p === '/stats' || p === '/stats/') {
+      return renderPage(res, { title: 'Статистика 🎄', description: 'Статистика', url: CONFIG.publicUrl + '/', noindex: true });
+    }
 
     let m = p.match(/^\/t\/([^/]+)\/?$/);
     if (m) {
       const tree = ID_RE.test(m[1]) ? q.getTree.get(m[1]) : null;
       if (!tree) return renderPage(res, { ...DEFAULT_META, url: CONFIG.publicUrl + '/', noindex: true, status: 404 });
+      track('view_friend', req);
       return renderPage(res, {
         title: `Ёлка желаний: ${tree.name} 🎄`,
         description: `Повесь игрушку с пожеланием — ${tree.name} прочитает его в новогоднюю ночь. Оливье, мандарин и сонный кот уже ждут.`,
@@ -328,6 +405,7 @@ async function handle(req, res) {
     }
     m = p.match(/^\/my\/([^/]+)\/?$/);
     if (m) {
+      track('view_owner', req);
       return renderPage(res, { title: 'Моя ёлка желаний 🎄', description: 'Личная страница хозяина ёлки.', url: CONFIG.publicUrl + '/', noindex: true });
     }
 
@@ -368,6 +446,7 @@ function dailyChores() {
 // ---------- Запуск ----------
 function start({ port = CONFIG.port, host = CONFIG.host, dbPath = CONFIG.dbPath, now } = {}) {
   if (now) clock = now;
+  CONFIG.dbPath = dbPath;
   openDb(dbPath);
   prepare();
   const server = http.createServer((req, res) => { handle(req, res); });
@@ -383,6 +462,10 @@ function main() {
     if (CONFIG.fakeNow) console.log(`⏰ Часы «перемотаны»: сейчас ${new Date(clock()).toISOString()}`);
     dailyChores();
     setInterval(dailyChores, 24 * 3600_000).unref();
+    if (CONFIG.dbPath !== ':memory:' && !process.env.STATS_KEY) {
+      statsKey();
+      console.log('📊 Ключ статистики лежит в файле:', path.join(path.dirname(CONFIG.dbPath), 'stats-key.txt'));
+    }
   });
   const stop = () => { try { db.close(); } catch {} process.exit(0); };
   process.on('SIGINT', stop);

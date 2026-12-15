@@ -309,7 +309,7 @@
           ? `На ёлке уже ${toysWord(tree.toys.length)}. Регистрация не нужна, займёт минуту.`
           : 'Ваша игрушка будет первой! Регистрация не нужна, займёт минуту.')),
       full
-        ? h('div', { class: 'card' }, h('p', null, 'Ёлка полностью наряжена — веток не осталось! Можно сделать свою.'), h('a', { class: 'btn btn-big', href: BASE + '/' }, 'Хочу свою ёлку'))
+        ? h('div', { class: 'card' }, h('p', null, 'Ёлка полностью наряжена — веток не осталось! Можно сделать свою.'), h('a', { class: 'btn btn-big', href: BASE + '/?from=thanks' }, 'Хочу свою ёлку'))
         : toyForm(tree),
     );
   }
@@ -396,7 +396,7 @@
         toys, treeOpts: { highlight: newToy && newToy.id },
       }),
       h('div', { class: 'cta' },
-        h('a', { class: 'btn btn-huge', href: BASE + '/' }, 'Хочу свою ёлку'),
+        h('a', { class: 'btn btn-huge', href: BASE + '/?from=thanks' }, 'Хочу свою ёлку'),
         h('p', { class: 'hint' }, 'Это бесплатно и займёт 10 секунд. Быстрее, чем найти пульт.')),
     );
   }
@@ -534,6 +534,49 @@
     requestAnimationFrame(step);
   }
 
+  // =====================================================================
+  //  Статистика (только для владельца сайта, по секретному ключу)
+  // =====================================================================
+  async function viewStats() {
+    document.title = 'Статистика 🎄';
+    const SKEY = 'elka:stats';
+    let key = decodeURIComponent(location.hash.slice(1));
+    if (key) { try { localStorage.setItem(SKEY, key); } catch {} history.replaceState(null, '', BASE + '/stats'); }
+    else { try { key = localStorage.getItem(SKEY) || ''; } catch {} }
+    if (!key) return render(errorBox('Откройте ссылку статистики целиком — вместе с ключом после «#».'));
+    let d;
+    try {
+      const res = await fetch(BASE + '/api/stats', { headers: { 'X-Stats-Key': key } });
+      d = await res.json();
+      if (!res.ok) throw new Error(d.error || 'Ошибка');
+    } catch (err) {
+      try { localStorage.removeItem(SKEY); } catch {}
+      return render(errorBox(err.message));
+    }
+    const day = (k) => (d.days[d.today] || {})[k] || 0;
+    const tile = (num, label) => h('div', { class: 'stat-tile' }, h('b', null, String(num)), h('span', null, label));
+    const COLS = [['visitors', '👤'], ['tree_created', '🎄'], ['toy_added', '🎁'], ['view_friend', '🔗'], ['view_home_from_thanks', '✨']];
+    const dayList = Object.keys(d.days).sort().reverse();
+    const fmtDay = (s) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', weekday: 'short' }); };
+    render(
+      h('section', { class: 'hero' }, h('h1', null, '📊 Статистика'),
+        h('p', { class: 'hint' }, `Сегодня — ${fmtDay(d.today)} (${d.tz}). Считаются только цифры, без данных о людях.`)),
+      h('h2', null, 'Сегодня'),
+      h('div', { class: 'stat-grid' },
+        tile(day('visitors'), 'человек зашли'), tile(day('tree_created'), 'ёлок создано'), tile(day('toy_added'), 'игрушек повешено'),
+        tile(day('view_friend'), 'раз открыли ссылку друга'), tile(day('view_home_from_thanks'), 'нажали «Хочу свою ёлку»'), tile(day('view_owner'), 'раз хозяева смотрели ёлки')),
+      h('h2', null, 'Сейчас на сайте'),
+      h('div', { class: 'stat-grid' },
+        tile(d.now.trees, 'ёлок всего'), tile(d.now.toys, 'игрушек всего'), tile(d.now.treesWithToys, 'ёлок с игрушками')),
+      h('h2', null, 'По дням'),
+      dayList.length ? h('div', { class: 'card stat-table-wrap' }, h('table', { class: 'stat-table' },
+        h('thead', null, h('tr', null, h('th', null, 'День'), COLS.map(([, t]) => h('th', null, t)))),
+        h('tbody', null, dayList.map((k) => h('tr', null, h('td', null, fmtDay(k)), COLS.map(([c]) => h('td', null, String(d.days[k][c] || 0)))))))) : h('p', { class: 'hint' }, 'Пока пусто.'),
+      h('p', { class: 'hint' }, '👤 людей зашло (примерно) · 🎄 ёлок создано · 🎁 игрушек повешено · 🔗 раз открыли ссылку друга · ✨ нажали «Хочу свою ёлку» после того, как повесили игрушку другу.'),
+      h('button', { class: 'btn', type: 'button', onclick: () => viewStats() }, 'Обновить'),
+    );
+  }
+
   // ---------- Маршруты ----------
   function route() {
     let p = location.pathname;
@@ -543,6 +586,7 @@
     m = p.match(/^\/my\/([A-Za-z0-9_-]{8,16})\/?$/);
     if (m) return viewOwner(m[1], decodeURIComponent(location.hash.slice(1)));
     if (p === '/') return viewHome();
+    if (p === '/stats' || p === '/stats/') return viewStats();
     return render(errorBox('Такой страницы нет. Наверное, её съели вместе с оливье.'));
   }
 

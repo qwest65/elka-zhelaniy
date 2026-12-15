@@ -75,4 +75,8 @@ test('сервер прячет пожелания до полуночи и за
   const page = await fetch(`${base}/t/${id}`).then((r) => r.text());
   assert.ok(page.includes('og:title" content="Ёлка желаний: Маша &lt;script&gt;'));
   assert.ok(!page.includes('<script>'));
+
+  // Статистика: без ключа не пускает, имён и текстов в ней нет
+  assert.strictEqual((await fetch(`${base}/api/stats`)).status, 403);
+  assert.strictEqual((await fetch(`${base}/api/stats`, { headers: { 'X-Stats-Key': 'wrong-key-123456789012' } })).status, 403);
 });
