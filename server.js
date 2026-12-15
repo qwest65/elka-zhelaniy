@@ -180,8 +180,10 @@ const SECURITY_HEADERS = {
 };
 
 function send(res, status, body, headers = {}) {
-  res.writeHead(status, { ...SECURITY_HEADERS, ...headers });
-  res.end(body);
+  // Длина файла в заголовке нужна некоторым ботам превью (например, ВК), без неё картинка не показывается
+  const len = body == null ? 0 : Buffer.byteLength(body);
+  res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Length': len, ...headers });
+  res.end(res.req && res.req.method === 'HEAD' ? undefined : body);
 }
 function json(res, status, data) {
   send(res, status, JSON.stringify(data), { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -217,7 +219,7 @@ function renderPage(res, { title, description, url, noindex = false, status = 20
     .replaceAll('{{TITLE}}', escapeHtml(title))
     .replaceAll('{{DESCRIPTION}}', escapeHtml(description))
     .replaceAll('{{URL}}', escapeHtml(url))
-    .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og.jpg?v=5'))
+    .replaceAll('{{IMAGE}}', escapeHtml(CONFIG.publicUrl + '/img/og-6.jpg'))
     .replaceAll('{{BASE}}', CONFIG.basePath)
     .replaceAll('{{V}}', ASSET_V)
     .replaceAll('{{ROBOTS}}', noindex ? 'noindex, nofollow' : 'index, follow');
