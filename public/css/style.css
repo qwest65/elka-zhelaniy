@@ -324,3 +324,4 @@ textarea { resize: vertical; min-height: 110px; }
 .stat-table th { color: var(--muted); font-weight: 600; font-size: 16px; }
 .foot-link { color: var(--muted); margin-left: 6px; }
 .invite-msg { resize: none; min-height: 0; line-height: 1.4; white-space: pre-wrap; font-size: 14px; }
+.btn-small { font-size: 15px; padding: 9px 16px; margin: 0 0 10px; }
