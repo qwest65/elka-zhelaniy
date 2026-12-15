@@ -9,8 +9,6 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "demo-newyear": "node --disable-warning=ExperimentalWarning scripts/demo.js",
-    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
   }
 }
