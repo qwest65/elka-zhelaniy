@@ -1,4 +1,2 @@
 User-agent: *
-Disallow: /t/
-Disallow: /my/
 Disallow: /api/
